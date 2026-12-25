@@ -134,3 +134,4 @@ thead th { color: var(--color-muted); }
 .origin p + p { margin-top: var(--space-xs); }
 .origin .text-link { margin-right: var(--space-lg); }
 .actions--cv { margin-top: var(--space-sm); }
+.timeline .degree { margin-top: var(--space-xs); color: var(--color-ink); font-weight: 600; }
