@@ -1,9 +1,7 @@
 # Portfólio
 
-Site estático (HTML e CSS), publicado em https://samuelfreitas.com.br.
+Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
 Para ver no computador, abra `index.html` no navegador.
 
-## Antes de publicar
-
-- Preencher "Sobre mim", LinkedIn e e-mail em `index.html` (trechos com `class="fill"`).
+Um `git push` na branch `main` atualiza o site.
