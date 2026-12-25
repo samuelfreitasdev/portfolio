@@ -7,6 +7,14 @@ Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas
 - Currículos em PDF: `cv/`
 - Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)
 
-Ao mudar um texto, mude nos dois idiomas.
+## Editar
+
+Os HTML, o `robots.txt`, o `sitemap.xml` e este README são gerados. Não edite esses arquivos à mão: mude `tools/build.py`, nos dois idiomas, e rode:
+
+```bash
+python3 tools/build.py
+```
+
+Os estilos (`*.css`) são editados direto.
 
 Um `git push` na branch `main` atualiza o site.
