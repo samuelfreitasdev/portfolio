@@ -133,3 +133,4 @@ thead th { color: var(--color-muted); }
 .origin { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-ink-2); }
 .origin p + p { margin-top: var(--space-xs); }
 .origin .text-link { margin-right: var(--space-lg); }
+.actions--cv { margin-top: var(--space-sm); }
