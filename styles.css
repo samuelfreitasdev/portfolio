@@ -129,3 +129,18 @@ thead th { color: var(--color-muted); }
 .to-top { position: fixed; right: var(--space-md); bottom: var(--space-md); z-index: var(--z-toast); background: var(--color-paper-2); }
 .to-top:hover { background: var(--color-paper-3); }
 .footer { padding-bottom: calc(var(--space-2xl) + var(--space-xl)); }
+/* barra do topo fixa; a sombra e o recorte levam o fundo até as bordas da janela */
+body > header { position: sticky; top: 0; z-index: calc(var(--z-toast) - 1); background: var(--color-paper); box-shadow: 0 0 0 100vmax var(--color-paper); clip-path: inset(0 -100vmax); }
+.tools { display: flex; align-items: center; gap: var(--space-lg); }
+@media (max-width: 40rem) {
+  .nav { position: relative; flex-direction: column; align-items: stretch; gap: 0; padding-block: var(--space-2xs); }
+  .wordmark { align-self: flex-start; }
+  .links { justify-content: space-between; gap: 0 var(--space-sm); }
+  .tools { position: absolute; top: var(--space-2xs); right: var(--gutter); gap: var(--space-md); }
+  html { scroll-padding-top: calc(var(--space-3xl) + var(--space-lg)); }
+}
+/* tela baixa (celular deitado): a barra rola junto com a página */
+@media (max-height: 30rem) {
+  body > header { position: static; }
+  html { scroll-padding-top: var(--space-md); }
+}

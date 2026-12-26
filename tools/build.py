@@ -40,8 +40,8 @@ def page(lang,name,title,desc,body,extra_js=''):
          f'<a href="{pre}#{t("experience","experiencia")}">{t("Experience","Experiência")}</a>'
          f'<a href="{pre}#{t("about","sobre")}">{t("About","Sobre")}</a>'
          f'<a href="{GH}">GitHub</a>'
-         f'<a href="{other}" lang="{olang}" hreflang="{olang}" aria-label="{olabel}: {oname}">{olabel}</a>'
-         f'<button type="button" class="theme">{t("Light theme","Tema claro")}</button>')
+         f'<span class="tools"><a href="{other}" lang="{olang}" hreflang="{olang}" aria-label="{olabel}: {oname}">{olabel}</a>'
+         f'<button type="button" class="theme">{t("Light theme","Tema claro")}</button></span>')
     theme=('<script>{const r=document.documentElement,b=document.querySelector(".theme"),m=matchMedia("(prefers-color-scheme: light)"),sys=()=>m.matches?"light":"dark",p=()=>b.textContent=r.dataset.theme==="light"?'
       f'"{t("Dark theme","Tema escuro")}":"{t("Light theme","Tema claro")}";p();b.addEventListener("click",()=>{{r.dataset.theme=r.dataset.theme==="light"?"dark":"light";try{{r.dataset.theme===sys()?localStorage.removeItem("tema"):localStorage.setItem("tema",r.dataset.theme)}}catch(e){{}};p()}});m.addEventListener("change",()=>{{let c;try{{c=localStorage.getItem("tema")}}catch(e){{}}if(!c){{r.dataset.theme=sys();p()}}}})}}</script>')
     totop=(f'<button type="button" class="btn to-top" aria-label="{t("Back to top","Voltar ao topo")}" hidden><span aria-hidden="true">↑</span>&nbsp;{t("Top","Topo")}</button>\n'
