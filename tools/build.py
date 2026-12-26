@@ -89,7 +89,7 @@ def index(lang):
     sort=(f'<article class="project project--after">{shots(up,"parallel-sort.png","parallel-sort-light.png",t("Parallel sort demo screen","Tela da demonstração de ordenação paralela"))}<div class="case"><h3>Parallel Sort</h3>'
       f'<p>{t("A linked list sorted in parallel, with a demo of the operating system concepts behind it.","Uma lista encadeada ordenada em paralelo, com uma demonstração dos conceitos de sistemas operacionais por trás.")}</p>'
       f'<p class="facts">{t("About 5 times faster with 8 threads on a million numbers.","Cerca de 5 vezes mais rápida com 8 threads em um milhão de números.")}</p><p class="stack">Kotlin, ForkJoinPool, Docker</p>'
-      f'<a class="text-link" href="parallel-sort.html">{t("Read the case study","Ler o estudo de caso")}</a><br><a class="text-link" href="https://samuelfreitasdev.github.io/so-parallel-sort/">{t("Try the demo","Ver a demonstração")}</a><br><a class="text-link" href="{GH}/so-parallel-sort">{t("Code on GitHub","Código no GitHub")}</a></div></article>')
+      f'<a class="text-link" href="parallel-sort.html">{t("Read the case study","Ler o estudo de caso")}</a><br><a class="text-link" href="{MEDIUM}/when-more-threads-made-my-sort-slower-424e83d14547">{t("Read the article","Ler o artigo (em inglês)")}</a><br><a class="text-link" href="https://samuelfreitasdev.github.io/so-parallel-sort/">{t("Try the demo","Ver a demonstração")}</a><br><a class="text-link" href="{GH}/so-parallel-sort">{t("Code on GitHub","Código no GitHub")}</a></div></article>')
     projects=(f'<section class="section" id="{t("projects","projetos")}"><div class="container"><div class="head"><h2>{t("Projects","Projetos")}</h2></div>{geo}<div class="duo">{route}{j2}</div>{sort}</div></section>')
     skills=[
       (t('Backend and architecture','Backend e arquitetura'),t('Go, Kotlin, Java, C#, TypeScript and Python. Microservices, event-driven design, Kafka, JSON Schema, REST and GraphQL.','Go, Kotlin, Java, C#, TypeScript e Python. Microsserviços, arquitetura orientada a eventos, Kafka, JSON Schema, REST e GraphQL.')),
@@ -212,6 +212,7 @@ def case_sort(lang):
     more=sec(t('Read more','Leia mais'),
       f'<ul class="contact"><li><small>{t("Demo","Demonstração")}</small><a class="text-link" href="{demo}">so-parallel-sort</a></li>'
       f'<li><small>{t("Concepts and references","Conceitos e referências")}</small><a class="text-link" href="{repo}/blob/master/docs/os-concepts{t("",".pt-BR")}.md">{t("Operating system concepts","Conceitos de sistemas operacionais")}</a></li>'
+      f'<li><small>{t("Article","Artigo")}</small><a class="text-link" href="{MEDIUM}/when-more-threads-made-my-sort-slower-424e83d14547">{t("When more threads made my sort slower","When More Threads Made My Sort Slower (em inglês)")}</a></li>'
       f'<li><small>GitHub</small><a class="text-link" href="{repo}">so-parallel-sort</a></li></ul>')
     return page(lang,'parallel-sort.html',t('Parallel merge sort case study in Kotlin: Samuel Freitas','Estudo de caso de merge sort paralelo em Kotlin: Samuel Freitas'),
       t('A parallel sort that got slower with more threads, measured and fixed.','Uma ordenação paralela que ficava mais lenta com mais threads, medida e corrigida.'),
