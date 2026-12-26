@@ -114,7 +114,7 @@ def index(lang):
     uni=t('Federal University of Ceará','Universidade Federal do Ceará')
     acad=tl('academic',t('Academic experience','Experiência acadêmica'),[
       (uni,t("Chest radiograph classification with convolutional neural networks.","Classificação de radiografias de tórax com redes neurais convolucionais.")+f'<br><a class="text-link" href="chest-xray.html">{t("Read the article","Ler o artigo")}</a>',t('2019 to 2022','2019 a 2022'),t("Master's in Computer Science","Mestrado em Ciência da Computação")),
-      (uni,t("Thesis in computer vision with OpenCV: counting the value of coins in images, with neural networks and decision trees (over 90% accuracy with the trees).","Monografia em visão computacional com OpenCV: valor total de moedas em imagens, com redes neurais e árvores de decisão (mais de 90% de acerto com as árvores)."),t('2010 to 2014','2010 a 2014'),t("Bachelor's in Information Systems","Bacharelado em Sistemas de Informação"))])
+      (uni,t("Thesis in computer vision with OpenCV: counting the value of coins in images, with neural networks and decision trees (over 90% accuracy with the trees).","Monografia em visão computacional com OpenCV: valor total de moedas em imagens, com redes neurais e árvores de decisão (mais de 90% de acerto com as árvores).")+f'<br><a class="text-link" href="coin-counting.html">{t("Read the article","Ler o artigo")}</a>',t('2010 to 2014','2010 a 2014'),t("Bachelor's in Information Systems","Bacharelado em Sistemas de Informação"))])
     exp=(f'<section class="section" id="{t("experience","experiencia")}"><div class="container"><div class="head"><h2>{t("Experience","Experiência")}</h2><div><p class="lead">{t("Over 15 years, from apps to production infrastructure.","Mais de 15 anos, do aplicativo à infraestrutura em produção.")}</p></div></div><dl class="skills">{dl}</dl>'
       f'<p class="certs">{t("Oracle Certified Professional Java Programmer 6 and Web Component Developer 5. Portuguese (native), English (advanced).","Oracle Certified Professional Java Programmer 6 e Web Component Developer 5. Português nativo, inglês avançado.")}</p>{prof}{acad}</div></section>')
     def c(label,href,text): return f'<li><small>{label}</small><a class="text-link" href="{href}">{text}</a></li>'
@@ -357,8 +357,73 @@ def case_xray(lang):
       t('A master’s proof of concept: a CNN for 12 chest findings, a web application on AWS and the limits of its results.','Prova de conceito de mestrado: uma CNN para 12 achados no tórax, uma aplicação web na AWS e os limites dos resultados.'),
       '\n'.join([intro,summary,problem,related,data,model,app,cloud,results,limits,nxt,learned,refs]))
 
+def case_coins(lang):
+    t=lambda en,pt: en if lang=='en' else pt
+    up='' if lang=='en' else '../'
+    n=lambda v: v if lang=='en' else v.replace('.',',')
+    def sec(h,inner): return f'<section class="section"><div class="container story"><h2>{h}</h2><div>{inner}</div></div></section>'
+    def p(en,pt): return f'<p>{t(en,pt)}</p>'
+    def items(tag,rows): return f'<{tag}>'+''.join(f'<li>{t(en,pt)}</li>' for en,pt in rows)+f'</{tag}>'
+    def table(cap,head,rows):
+        th=''.join(f'<th scope="col">{x}</th>' for x in head)
+        tr=''.join('<tr><th scope="row">'+r[0]+'</th>'+''.join(f'<td>{x}</td>' for x in r[1:])+'</tr>' for r in rows)
+        return f'<div class="table-wrap" tabindex="0" role="region" aria-label="{cap}"><table><caption>{cap}</caption><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+    def fig(name,w,h,alt,cap,style=''):
+        return f'<figure{style}><img loading="lazy" class="shot" src="{up}img/{name}" width="{w}" height="{h}" alt="{alt}"><figcaption class="note">{cap}</figcaption></figure>'
+
+    intro=(f'<div class="container intro"><h1>{t("Counting the value of coins in a photo","Quanto dinheiro há em uma foto de moedas")}</h1>'
+      f'<p class="lead">{t("A summary of my 2014 bachelor’s thesis in Information Systems at the Federal University of Ceará (Quixadá campus), supervised by Prof. Dr. Críston Pereira de Souza.","Um resumo da minha monografia de 2014 no Bacharelado em Sistemas de Informação da Universidade Federal do Ceará (campus Quixadá), com orientação do Prof. Dr. Críston Pereira de Souza.")}</p></div>')
+    problem=sec(t('The problem','O problema'),
+      p('Counting coins is slow by hand, especially for people with low vision, and counting machines are expensive and hard to carry. The goal was to take a photo with a phone or tablet, find the Brazilian coins in it and add up their value.',
+        'Contar moedas à mão é demorado, principalmente para quem tem deficiência visual, e as máquinas de contagem são caras e pouco portáteis. O objetivo era tirar uma foto com um celular ou tablet, encontrar as moedas brasileiras nela e somar o valor.')
+      +p('The work has two steps: find each coin in the image, then decide which coin it is. It was written in C++ with OpenCV.','O trabalho tem duas etapas: localizar cada moeda na imagem e depois decidir qual moeda ela é. A implementação foi feita em C++ com OpenCV.'))
+    find=sec(t('Finding the coins','Encontrando as moedas'),
+      p('The image is converted to grayscale and thresholded into black and white. Morphological operations (erosion and dilation) clean up the shapes, and the Hough circle transform looks for circles. Each circle becomes a mask that cuts one coin out of the original photo.',
+        'A imagem é convertida para tons de cinza e binarizada em preto e branco. Operações morfológicas (erosão e dilatação) definem melhor os objetos, e a transformada de Hough procura círculos. Cada círculo vira uma máscara que recorta uma moeda da foto original.')
+      +fig('coins-threshold.png',940,736,t('Black and white image with eight coins standing out from the background','Imagem em preto e branco com oito moedas destacadas do fundo'),
+        t('The coins after thresholding and morphological operations.','As moedas depois da binarização e das operações morfológicas.')))
+    data=sec(t('The data','Os dados'),
+      p('I took the photos with an iPhone 3GS, an iPad 2 and an iPhone 5, at 3, 5 and 8 megapixels, with 5 to 20 coins of 5, 10, 25 and 50 centavos and 1 real. About 400 coin crops were collected for the classifiers.',
+        'As fotos foram tiradas com um iPhone 3GS, um iPad 2 e um iPhone 5, em 3, 5 e 8 megapixels, com 5 a 20 moedas de 5, 10, 25 e 50 centavos e 1 real. Foram coletados cerca de 400 recortes de moedas para os classificadores.'))
+    a=sec(t('Model A: points of interest','Modelo A: pontos de interesse'),
+      p('The first idea was to recognise the design of each coin. SIFT finds points of interest, and their distances to the center, divided by the radius, go into a histogram of 20 bands. Because each band is a ring, turning the coin does not change the result.',
+        'A primeira ideia foi reconhecer o desenho de cada moeda. O SIFT encontra pontos de interesse, e as distâncias deles até o centro, divididas pelo raio, formam um histograma de 20 faixas. Como cada faixa é um anel, girar a moeda não muda o resultado.')
+      +fig('coins-rings.jpg',386,386,t('A coin divided into concentric rings with the points of interest marked','Moeda dividida em anéis concêntricos com os pontos de interesse marcados'),
+        t('Points of interest and the rings used to build the histogram.','Pontos de interesse e os anéis usados para montar o histograma.'),' style="max-width:24rem"')
+      +p('It did not work. The points were spread in much the same way on every coin, so the histograms barely differed. It also used more than 1 GB of memory in some cases.',
+        'Não funcionou. Os pontos se distribuíam de forma muito parecida em todas as moedas, então os histogramas quase não se diferenciavam. Em alguns casos, ainda usava mais de 1 GB de memória.'))
+    b=sec(t('Model B: size and color','Modelo B: tamanho e cor'),
+      p('The second approach uses simpler features. A marker of known size, a 5 centavo coin painted red, is placed in the photo. It is used to correct the perspective and to turn a radius in pixels into an approximate real size. The classifier receives that radius, the average color and the average saturation.',
+        'A segunda abordagem usa características mais simples. Um marcador de tamanho conhecido, uma moeda de 5 centavos pintada de vermelho, é colocado na foto. Ele serve para corrigir a perspectiva e converter o raio em pixels em um tamanho real aproximado. O classificador recebe esse raio, a cor média e a saturação média.')
+      +fig('coins-colors.jpg',550,218,t('Both sides of the five Brazilian coins, with different colors','As duas faces das cinco moedas brasileiras, com cores diferentes'),
+        t('Color and saturation help when two coins have similar sizes.','A cor e a saturação ajudam quando duas moedas têm tamanhos parecidos.')))
+    results=sec(t('Results','Resultados'),
+      p('I tested each model with a decision tree and with a neural network (multilayer perceptron).','Testei cada modelo com uma árvore de decisão e com uma rede neural (multilayer perceptron).')
+      +table(t('Coins classified correctly','Moedas classificadas corretamente'),[t('Input','Entrada'),t('Decision tree','Árvore de decisão'),t('Neural network','Rede neural'),t('Crops','Recortes')],
+        [[t('Model A: points of interest','Modelo A: pontos de interesse'),'34%','41%','366'],[t('Model B: size and color','Modelo B: tamanho e cor'),n('90.1%'),n('90.7%'),'364']])
+      +p('With five coin values, a random guess would be right about 20% of the time. In Model B the radius alone reached 80%, and adding color and saturation took it to about 90%. With the tree, most mistakes involved 5 centavo coins, confused mainly with 10 and 25.',
+        'Com cinco valores de moeda, um chute aleatório acertaria cerca de 20% das vezes. No Modelo B, só o raio chegou a 80%, e a inclusão da cor e da saturação levou a cerca de 90%. Com a árvore, a maior parte dos erros envolveu moedas de 5 centavos, confundidas principalmente com as de 10 e 25.')
+      +p('These numbers apply to coins that had already been found. Finding them was the weaker step, and it depended heavily on resolution:','Esses números valem para moedas que já tinham sido encontradas. Encontrá-las foi a etapa mais fraca, e dependeu muito da resolução:')
+      +table(t('Coins found in the photos','Moedas encontradas nas fotos'),[t('Resolution','Resolução'),t('Coins','Moedas'),t('Found','Encontradas'),t('Rate','Taxa')],
+        [['3 MP','120','30','25%'],['5 MP','191','152',n('79.6%')],['8 MP','247','225',n('91.1%')],['Total','558','407',n('72.9%')]])
+      +p('Low saturation, flash reflections and lens distortion near the edges made the algorithm miss coins.','Baixa saturação, reflexo do flash e a distorção da lente perto das bordas faziam o algoritmo ignorar moedas.')
+      +fig('coins-detection.jpg',1386,518,t('Photo with many coins next to the same photo with a red circle around the coins found','Foto com várias moedas ao lado da mesma foto com um círculo vermelho nas moedas encontradas'),
+        t('Original photo and coins found. Those near the left edge were missed.','Foto original e moedas encontradas. As próximas da borda esquerda ficaram de fora.')))
+    phone=sec(t('On the phone','No celular'),
+      p('I ported the code to iOS. Model B ran in 2 to 5 seconds per image. Model A could not run there, because the SIFT detector was missing from the OpenCV port used.',
+        'Levei o código para o iOS. O Modelo B executou em 2 a 5 segundos por imagem. O Modelo A não pôde ser executado, porque o detector SIFT não existia no port do OpenCV utilizado.')
+      +fig('coins-ios.jpg',479,850,t('iOS app showing an alert with a total of 60 centavos','Aplicativo iOS mostrando um alerta com o total de 60 centavos'),
+        t('The iOS app showing the total.','O aplicativo iOS mostrando o total.'),' style="max-width:18rem"'))
+    limits=sec(t('Limits and next steps','Limitações e próximos passos'),
+      p('The algorithm for counting coins on a mobile device worked, but <strong>the goal of helping people with low vision was not met</strong>: on iOS the color range used to find the marker had to be adjusted by hand. Next steps would be a better way to recognise the marker and a detector that finds more coins without losing accuracy.',
+        'O algoritmo de contagem funcionou em um dispositivo móvel, mas <strong>o objetivo de ajudar pessoas com deficiência visual não foi alcançado</strong>: no iOS, era preciso ajustar à mão a faixa de cor usada para encontrar o marcador. Os próximos passos seriam uma forma melhor de reconhecer o marcador e um detector que encontre mais moedas sem perder precisão.')
+      +'<p class="stack">C++, OpenCV, iOS, SIFT</p>')
+    return page(lang,'coin-counting.html',t('Counting the value of coins in images with computer vision: Samuel Freitas','Valor de moedas em imagens com visão computacional: Samuel Freitas'),
+      t('A 2014 bachelor’s thesis: finding Brazilian coins in photos with OpenCV and classifying them by size and color.','Monografia de 2014: encontrar moedas brasileiras em fotos com OpenCV e classificá-las por tamanho e cor.'),
+      '\n'.join([intro,problem,find,data,a,b,results,phone,limits]))
+
 for lang,d in (('en',P),('pt',P+'/pt')):
-    for name,fn in (('index.html',index),('geocoder.html',case),('parallel-sort.html',case_sort),('chest-xray.html',case_xray)):
+    for name,fn in (('index.html',index),('geocoder.html',case),('parallel-sort.html',case_sort),('chest-xray.html',case_xray),('coin-counting.html',case_coins)):
         h=fn(lang).replace('</section><','</section>\n<').replace('</article><','</article>\n<')
         if lang=='pt' and name=='index.html': h=h.replace('href="geocoder.html">Ler','href="geocoder.html">Ler')
         open(f'{d}/{name}','w').write(h)
@@ -366,7 +431,7 @@ AI_TRAINING=['GPTBot','ClaudeBot','Google-Extended','Applebot-Extended','CCBot',
 open(P+'/robots.txt','w').write('# Search engines are welcome. AI training crawlers are not.\n'
   +''.join(f'User-agent: {a}\n' for a in AI_TRAINING)+'Disallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n')
 urls=''
-for name in ('','geocoder.html','parallel-sort.html','chest-xray.html'):
+for name in ('','geocoder.html','parallel-sort.html','chest-xray.html','coin-counting.html'):
     alt=''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{name}"/>' for h,pre in (('en',''),('pt-BR','pt/'),('x-default','')))
     urls+=''.join(f'<url><loc>{SITE}{pre}{name}</loc>{alt}</url>\n' for pre in ('','pt/'))
 open(P+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+urls+'</urlset>\n')
@@ -374,7 +439,7 @@ open(P+'/README.md','w').write('''# Portfólio
 
 Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
-- Inglês (padrão): `index.html`, `geocoder.html`, `parallel-sort.html` e `chest-xray.html`
+- Inglês (padrão): `index.html`, `geocoder.html`, `parallel-sort.html`, `chest-xray.html` e `coin-counting.html`
 - Português: os mesmos arquivos em `pt/`
 - Currículos em PDF: `cv/`
 - Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)
