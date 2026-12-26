@@ -1,7 +1,11 @@
 """Gera as páginas do site, o robots.txt e o sitemap.xml. Uso: python3 tools/build.py"""
 import json
+import os
 import pathlib
 import re
+import sys
+EMAIL=os.environ.get('CONTACT_EMAIL','').strip()
+if not EMAIL: sys.exit('Defina a variável de ambiente CONTACT_EMAIL com o e-mail de contato do site. Nada foi gerado.')
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 P=str(ROOT)
 SVG=(ROOT/'tools'/'map.svg').read_text()
@@ -105,7 +109,7 @@ def index(lang):
       (t('iFactory Solutions (now OSF Digital)','iFactory Solutions (hoje OSF Digital)'),t('Software house, full-stack and mobile across several projects. Among the largest, HyattConnect, a US hotel chain intranet with 150,000 accesses a day. Also a Caixa Seguros system with 100,000 a day.','Fábrica de software, fullstack e mobile em vários projetos. Entre os maiores, o HyattConnect, intranet de uma rede hoteleira dos EUA com 150.000 acessos por dia. Também um sistema da Caixa Seguros com 100.000 por dia.'),t('2010 to 2017','2010 a 2017'))])
     uni=t('Federal University of Ceará','Universidade Federal do Ceará')
     acad=tl('academic',t('Academic experience','Experiência acadêmica'),[
-      (uni,t("Chest radiograph classification with convolutional neural networks.","Classificação de radiografias de tórax com redes neurais convolucionais."),t('2019 to 2022','2019 a 2022'),t("Master's in Computer Science","Mestrado em Ciência da Computação")),
+      (uni,t("Chest radiograph classification with convolutional neural networks.","Classificação de radiografias de tórax com redes neurais convolucionais.")+f'<br><a class="text-link" href="chest-xray.html">{t("Read the article","Ler o artigo")}</a>',t('2019 to 2022','2019 a 2022'),t("Master's in Computer Science","Mestrado em Ciência da Computação")),
       (uni,t("Thesis in computer vision with OpenCV: counting the value of coins in images, with neural networks and decision trees (over 90% accuracy with the trees).","Monografia em visão computacional com OpenCV: valor total de moedas em imagens, com redes neurais e árvores de decisão (mais de 90% de acerto com as árvores)."),t('2010 to 2014','2010 a 2014'),t("Bachelor's in Information Systems","Bacharelado em Sistemas de Informação"))])
     exp=(f'<section class="section" id="{t("experience","experiencia")}"><div class="container"><div class="head"><h2>{t("Experience","Experiência")}</h2><div><p class="lead">{t("Over 15 years, from apps to production infrastructure.","Mais de 15 anos, do aplicativo à infraestrutura em produção.")}</p></div></div><dl class="skills">{dl}</dl>'
       f'<p class="certs">{t("Oracle Certified Professional Java Programmer 6 and Web Component Developer 5. Portuguese (native), English (advanced).","Oracle Certified Professional Java Programmer 6 e Web Component Developer 5. Português nativo, inglês avançado.")}</p>{prof}{acad}</div></section>')
@@ -114,7 +118,7 @@ def index(lang):
       f'<p class="lead">{t("I live in Quixadá, Brazil (UTC-3), and work remotely with a team spread across five countries.","Moro em Quixadá, no Ceará (UTC-3), e trabalho remoto com um time espalhado por cinco países.")}</p>'
       f'<p>{t("On hard problems I reproduce the scenario in a local lab, measure each component and write an RFC so the team can decide together.","Em problemas difíceis, reproduzo o cenário em um laboratório local, meço cada componente e escrevo uma RFC para o time decidir junto.")}</p>'
       f'<p class="actions">{cvlinks}</p></div><ul class="contact">'
-      +c('E-mail','mailto:fresamuel@gmail.com','fresamuel@gmail.com')+c('LinkedIn','https://www.linkedin.com/in/fresamuel','linkedin.com/in/fresamuel')
+      +c('E-mail','mailto:'+EMAIL,EMAIL)+c('LinkedIn','https://www.linkedin.com/in/fresamuel','linkedin.com/in/fresamuel')
       +c('GitHub',GH,'github.com/samuelfreitasdev')+c('Medium',MEDIUM,'medium.com/@fresamuel')+'</ul></div></section>')
     data=','.join(f'{k}:{{x:{x},y:{y},t:"{msgs[k]}"}}' for k,x,y in [('mediana',290,203),('dbscan',276,200),('media',349,218)])
     js=('<script>{const S={'+data+'};document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{const v=S[b.dataset.s];document.querySelectorAll("[data-s]").forEach(o=>o.setAttribute("aria-pressed",o===b));'
@@ -192,6 +196,14 @@ def case_sort(lang):
         ['Threads',t('10,000','10.000'),t('110,011','110.011'),t('1,000,000','1.000.000')],[[a]+[n(x) for x in r] for a,*r in res])
       +f'<p>{t("With 10,000 numbers, threads bring nothing: the list is too small to pay for starting them. With a million, 8 threads are about 5 times faster than one, and going beyond the number of cores does not help.","Com 10.000 números, as threads não trazem nada: a lista é pequena demais para compensar o custo de iniciá-las. Com um milhão, 8 threads são cerca de 5 vezes mais rápidas que uma, e passar do número de núcleos não ajuda.")}</p>'
       +f'<p>{t("Copying the numbers to an array, sorting it with the Java library and building the list again took 17 ms for a million numbers with 8 threads, against 41 ms for the list. The assignment requires a linked list, so it stays, but this is what it costs: following pointers is expensive for the processor cache.","Copiar os números para um array, ordenar com a biblioteca do Java e montar a lista de novo levou 17 ms para um milhão de números com 8 threads, contra 41 ms da lista. O enunciado exige lista encadeada, então ela fica, mas é isto que custa: seguir ponteiros sai caro para o cache do processador.")}</p>')
+    reading=sec(t('Removing the lock made it slower','Tirar o lock deixou mais lento'),
+      f'<p>{t("To fill the list, ten threads insert at its head. Removing the lock and using compare-and-set was the slowest option: every thread competes for the same reference, and in a separate measurement with 10 threads it failed about 3.9 times per number before succeeding. Sharing less is what helped.","Para preencher a lista, dez threads inserem no início dela. Tirar o lock e usar compare-and-set foi a opção mais lenta: todas as threads disputam a mesma referência e, em uma medição à parte com 10 threads, ele falhou cerca de 3,9 vezes por número antes de conseguir. O que ajudou foi compartilhar menos.")}</p>'
+      +table(t('Time for 10 threads to insert 1,000,000 numbers into one list, median of 11 runs','Tempo para 10 threads inserirem 1.000.000 de números em uma lista, mediana de 11 execuções'),
+        [t('Strategy','Estratégia'),t('Time','Tempo')],
+        [[t('One list per thread','Uma lista por thread'),n('0.89')+' ms'],
+         [t('One lock per number','Um lock por número'),'20 ms'],
+         [t('Producer and consumer','Produtor e consumidor'),'74 ms'],
+         [t('Compare-and-set, no lock','Compare-and-set, sem lock'),'336 ms']]))
     concepts=sec(t('Operating system concepts','Conceitos de sistemas operacionais'),
       f'<p>{t("Threads and shared memory, a race condition and the lock that prevents it, join, a thread pool with work stealing and the limits described by Amdahl. The demo shows the reading with and without the lock, and each concept links to the lines of code that apply it.","Threads e memória compartilhada, uma condição de corrida e o lock que a evita, join, um pool de threads com roubo de tarefas e os limites descritos por Amdahl. A demonstração mostra a leitura com e sem lock, e cada conceito aponta para as linhas do código que o aplicam.")}</p>')
     arch=sec(t('How it is built','Como foi construído'),
@@ -203,10 +215,145 @@ def case_sort(lang):
       f'<li><small>GitHub</small><a class="text-link" href="{repo}">so-parallel-sort</a></li></ul>')
     return page(lang,'parallel-sort.html',t('Parallel merge sort case study in Kotlin: Samuel Freitas','Estudo de caso de merge sort paralelo em Kotlin: Samuel Freitas'),
       t('A parallel sort that got slower with more threads, measured and fixed.','Uma ordenação paralela que ficava mais lenta com mais threads, medida e corrigida.'),
-      '\n'.join([intro,problem,fixes,results,concepts,arch,limits,more]))
+      '\n'.join([intro,problem,fixes,results,reading,concepts,arch,limits,more]))
+
+REFS=[
+ ('WANG, X. et al.','ChestX-ray8: Hospital-scale Chest X-ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases','CVPR, 2017','https://arxiv.org/abs/1705.02315'),
+ ('COHEN, J. P. et al.','COVID-19 Image Data Collection: Prospective Predictions Are the Future','arXiv:2006.11988, 2020','https://arxiv.org/abs/2006.11988'),
+ ('RAJPURKAR, P. et al.','CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning','arXiv:1711.05225, 2017','https://arxiv.org/abs/1711.05225'),
+ ('RAJPURKAR, P. et al.','Deep learning for chest radiograph diagnosis: A retrospective comparison of the CheXNeXt algorithm to practicing radiologists','PLOS Medicine, 2018','https://doi.org/10.1371/journal.pmed.1002686'),
+ ('IRVIN, J. et al.','CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison','AAAI, 2019','https://arxiv.org/abs/1901.07031'),
+ ('NARIN, A.; KAYA, C.; PAMUK, Z.','Automatic Detection of Coronavirus Disease (COVID-19) Using X-ray Images and Deep Convolutional Neural Networks','arXiv:2003.10849, 2020','https://arxiv.org/abs/2003.10849'),
+ ('PUNN, N. S.; AGARWAL, S.','Automated diagnosis of COVID-19 with limited posteroanterior chest X-ray images using fine-tuned deep neural networks','Applied Intelligence, 2020','https://arxiv.org/abs/2004.11676'),
+ ('ZECH, J. R. et al.','Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study','PLOS Medicine, 2018','https://doi.org/10.1371/journal.pmed.1002683'),
+ ('DEGRAVE, A. J.; JANIZEK, J. D.; LEE, S.-I.','AI for radiographic COVID-19 detection selects shortcuts over signal','Nature Machine Intelligence, 2021','https://doi.org/10.1038/s42256-021-00338-7'),
+ ('ROBERTS, M. et al.','Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans','Nature Machine Intelligence, 2021','https://doi.org/10.1038/s42256-021-00307-0'),
+ ('OAKDEN-RAYNER, L.','Exploring large scale public medical image datasets','arXiv:1907.12720, 2019','https://arxiv.org/abs/1907.12720'),
+ ('ABADI, M. et al.','TensorFlow: A system for large-scale machine learning','arXiv:1605.08695, 2016','https://arxiv.org/abs/1605.08695'),
+ ('SRIVASTAVA, N. et al.','Dropout: A Simple Way to Prevent Neural Networks from Overfitting','Journal of Machine Learning Research, 2014','https://jmlr.org/papers/v15/srivastava14a.html'),
+ ('KINGMA, D. P.; BA, J.','Adam: A Method for Stochastic Optimization','ICLR, 2015','https://arxiv.org/abs/1412.6980'),
+ ('RAGHU, M. et al.','Transfusion: Understanding Transfer Learning for Medical Imaging','NeurIPS, 2019','https://arxiv.org/abs/1902.07208'),
+ ('SAITO, T.; REHMSMEIER, M.','The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets','PLOS ONE, 2015','https://doi.org/10.1371/journal.pone.0118432'),
+ ('RIBEIRO, M. T.; SINGH, S.; GUESTRIN, C.','"Why Should I Trust You?": Explaining the Predictions of Any Classifier','arXiv:1602.04938, 2016','https://arxiv.org/abs/1602.04938'),
+ ('SELVARAJU, R. R. et al.','Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization','arXiv:1610.02391, 2016','https://arxiv.org/abs/1610.02391')]
+
+def case_xray(lang):
+    t=lambda en,pt: en if lang=='en' else pt
+    up='' if lang=='en' else '../'
+    n=lambda v: v if lang=='en' else v.replace('.',',')
+    def sec(h,inner): return f'<section class="section"><div class="container story"><h2>{h}</h2><div>{inner}</div></div></section>'
+    def p(en,pt): return f'<p>{t(en,pt)}</p>'
+    def items(tag,rows): return f'<{tag}>'+''.join(f'<li>{t(en,pt)}</li>' for en,pt in rows)+f'</{tag}>'
+    def table(cap,head,rows):
+        th=''.join(f'<th scope="col">{x}</th>' for x in head)
+        tr=''.join('<tr><th scope="row">'+r[0]+'</th>'+''.join(f'<td>{x}</td>' for x in r[1:])+'</tr>' for r in rows)
+        return f'<div class="table-wrap" tabindex="0" role="region" aria-label="{cap}"><table><caption>{cap}</caption><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+    def img(name,w,h,alt,cls='shot'): return f'<img loading="lazy" class="{cls}" src="{up}img/{name}" width="{w}" height="{h}" alt="{alt}">'
+
+    intro=(f'<div class="container intro"><h1>{t("Classifying chest radiographs with neural networks","Classificação de radiografias de tórax com redes neurais")}</h1>'
+      f'<p class="lead">{t("Based on my master’s dissertation in Computer Science, built as a proof of concept at the Federal University of Ceará (Quixadá campus), supervised by Prof. Dr. Paulyne Matthews Jucá and approved on 29 November 2022.","Baseado na minha dissertação de mestrado em Computação, desenvolvida como prova de conceito na Universidade Federal do Ceará (campus Quixadá), com orientação da Profa. Dra. Paulyne Matthews Jucá e aprovada em 29 de novembro de 2022.")}</p></div>')
+    summary=sec(t('Summary','Resumo'),
+      p('This article describes a system that classifies chest radiographs into 12 findings, with a convolutional neural network trained on two public datasets and a web interface to use the model. On the test set the model reached an overall AUC of 0.84 and 86% recall, with only 24% precision. Besides the system, the text discusses why these numbers must be read with caution.',
+        'Este artigo descreve um sistema que classifica radiografias de tórax em 12 achados, com uma rede neural convolucional treinada em duas bases públicas e uma interface web para usar o modelo. No teste, o modelo obteve AUC global de 0,84 e sensibilidade de 86%, com precisão de apenas 24%. Além do sistema, o texto discute por que esses números devem ser lidos com cautela.')
+      +f'<p class="note">{t("The model details and results here come from my own experiments recorded in a notebook. In some points they differ from the dissertation text.","Os detalhes do modelo e os resultados apresentados aqui vêm de testes meus registrados em notebook. Em alguns pontos, eles diferem do texto da dissertação.")}</p>')
+    problem=sec(t('The problem','O problema'),
+      p('Chest radiography is used to investigate several respiratory diseases. I built a system that receives a radiograph and estimates the probability of findings such as COVID-19, pleural effusion, atelectasis and pneumothorax. The aim was to walk the whole path: from data to model, and from model to a web application.',
+        'A radiografia de tórax é um exame usado na investigação de várias doenças respiratórias. Construí um sistema que recebe uma radiografia e estima a probabilidade de achados como COVID-19, derrame pleural, atelectasia e pneumotórax. O objetivo foi percorrer o caminho completo: dos dados ao modelo, e do modelo a uma aplicação web.')
+      +'<figure><div class="trio">'
+      +img('chest-xray-sample-1.png',500,500,t('Frontal chest radiograph','Radiografia de tórax em vista frontal'))
+      +img('chest-xray-sample-2.png',500,500,t('Chest radiograph with sternal wires','Radiografia de tórax com fios de sutura no esterno'))
+      +img('chest-xray-sample-3.png',500,500,t('Chest radiograph taken with a portable machine','Radiografia de tórax feita em equipamento portátil'))
+      +f'</div><figcaption class="note">{t("Sample radiographs from the NIH Chest X-ray dataset. Quality, patient position and visible equipment vary a lot.","Exemplos de radiografias da base NIH Chest X-ray. A qualidade, a posição do paciente e a presença de equipamentos variam bastante.")}</figcaption></figure>'
+      +p('The general goal was to implement a system that classifies chest radiographs, provisioned on a cloud architecture. The specific goals were:','O objetivo geral foi implementar um sistema para classificar radiografias de tórax, provisionado em uma arquitetura em nuvem. Os objetivos específicos foram:')
+      +items('ul',[('identify image classification algorithms in the literature and choose the method;','identificar na literatura os algoritmos de classificação de imagens e escolher o método;'),
+        ('build a model to detect diseases in chest radiographs;','elaborar um modelo para detectar doenças em radiografias de tórax;'),
+        ('evaluate the model with the ROC curve and the area under it (AUC);','avaliar o modelo com a curva ROC e a área sob a curva (AUC);'),
+        ('propose and implement a cloud architecture to train and run the model.','propor e implementar uma arquitetura em nuvem para treinar e executar o modelo.')]))
+    related=sec(t('Related work','Trabalhos relacionados'),
+      p('Large annotated datasets pushed the field forward. ChestX-ray8 gathered 108,948 radiographs from 32,717 patients, with eight labels automatically mined from text [1]. CheXNet, a 121-layer network, was trained on the extended version with 14 diseases, and its authors reported performance above the average radiologist at detecting pneumonia, measured by the F1 score [3]. In a later study, the CheXNeXt algorithm was compared with radiologists on several diseases, with results that varied by finding [4]. CheXpert added more than 224,000 radiographs and explicitly handled label uncertainty [5].',
+        'A publicação de grandes bases anotadas impulsionou a área. A ChestX-ray8 reuniu 108.948 radiografias de 32.717 pacientes, com oito rótulos extraídos automaticamente de texto [1]. A CheXNet, uma rede de 121 camadas, foi treinada na versão ampliada, com 14 doenças, e seus autores relataram desempenho acima da média de radiologistas na detecção de pneumonia, medido pela métrica F1 [3]. Em um estudo posterior, o algoritmo CheXNeXt foi comparado a radiologistas em várias doenças, com resultados que variaram conforme o achado [4]. Já a CheXpert trouxe mais de 224 mil radiografias e tratou explicitamente a incerteza dos rótulos [5].')
+      +p('The pandemic brought collections of COVID-19 images [2] and several studies that fine-tuned well-known networks for this task [6, 7].','Com a pandemia, surgiram coleções de imagens de COVID-19 [2] e vários estudos que ajustaram redes já conhecidas para essa tarefa [6, 7].')
+      +p('The same literature shows that good numbers can mislead. Pneumonia models performed worse in hospitals other than the ones used for training and could tell which hospital an image came from [8]. COVID-19 models were found to rely on shortcuts tied to the origin of the images rather than to the disease [9]. A systematic review concluded that none of the COVID-19 models it analysed was ready for clinical use, because of methodological flaws or biases [10]. A visual review of a ChestX-ray14 sample also found labels that did not match the images well [11].',
+        'A mesma literatura mostra que bons números podem enganar. Modelos para pneumonia tiveram desempenho pior em hospitais diferentes daqueles usados no treinamento e conseguiam identificar de qual hospital vinha a imagem [8]. Em modelos de COVID-19, foi observado o uso de atalhos ligados à origem das imagens, e não à doença [9]. Uma revisão sistemática concluiu que nenhum dos modelos de COVID-19 analisados estava pronto para uso clínico, por falhas de método ou vieses [10]. A análise visual de uma amostra da ChestX-ray14 também apontou rótulos que não correspondiam bem às imagens [11].')
+      +p('I do not compare my numbers with those studies: datasets, tasks and evaluation protocols are different.','Não comparo meus números com os desses trabalhos: as bases, as tarefas e os protocolos de avaliação são diferentes.'))
+    data=sec(t('The data','Os dados'),
+      p('I combined two public sources:','Combinei duas fontes públicas:')
+      +items('ul',[('<strong>NIH Chest X-ray</strong> (Wang et al., 2017), most of the images [1];','<strong>NIH Chest X-ray</strong> (Wang et al., 2017), a maior parte das imagens [1];'),
+        ('<strong>COVID-19 Image Data Collection</strong> (Cohen et al., 2020), for the COVID-19 cases [2].','<strong>COVID-19 Image Data Collection</strong> (Cohen et al., 2020), para os casos de COVID-19 [2].')])
+      +p('I removed CT scans, kept the categories with more examples and ended up with 12 classes: atelectasis, cardiomegaly, consolidation, COVID-19, pleural effusion, edema, emphysema, pleural thickening, infiltration, mass, nodule and pneumothorax.','Removi as tomografias, mantive as categorias com mais exemplos e fiquei com 12 classes: atelectasia, cardiomegalia, consolidação, COVID-19, derrame pleural, edema, enfisema, espessamento pleural, infiltração, massa, nódulo e pneumotórax.')
+      +p('One image can have more than one finding, so this is a <strong>multi-label</strong> classification problem. After preprocessing, 2,540 images were used for training, 308 for validation and 249 for testing. The preprocessing steps were:','Uma mesma imagem pode ter mais de um achado, então o problema é de classificação <strong>multirrótulo</strong>. Depois do pré-processamento, foram usadas 2.540 imagens no treinamento, 308 na validação e 249 no teste. As etapas do pré-processamento foram:')
+      +items('ol',[('Drop CT scans, keeping only radiographs.','Exclusão das tomografias, para manter apenas radiografias.'),
+        ('Split the labels of each image into columns, one per finding.','Separação dos rótulos de cada imagem em colunas, uma por achado.'),
+        ('Remove categories with few examples.','Remoção das categorias com poucos exemplos.'),
+        ('Sample 6,100 records, giving more weight to images with more than one finding.','Amostragem de 6.100 registros, com peso maior para imagens com mais de um achado.'),
+        ('Split randomly into training, validation and test, roughly stratified by the labels.','Divisão aleatória em treino, validação e teste, estratificada de forma aproximada pelos rótulos.'),
+        ('Resize to 224 × 224 grayscale pixels and normalise each image (zero mean, unit standard deviation).','Redimensionamento para 224 × 224 pixels em tons de cinza e normalização de cada imagem (média zero e desvio padrão um).')])
+      +p('NIH labels were automatically extracted from text [1], and there is evidence that part of them does not describe the image correctly [11]. This noise limits what any model trained on them can learn.','Os rótulos da base NIH foram extraídos de texto de forma automática [1], e há evidências de que parte deles não descreve corretamente a imagem [11]. Esse ruído limita o que qualquer modelo treinado nela consegue aprender.'))
+    model=sec(t('The model','O modelo'),
+      p('I used Python with TensorFlow [12] and Keras. The model is a simple convolutional neural network (CNN).','Usei Python com TensorFlow [12] e Keras. O modelo é uma rede neural convolucional (CNN) simples.')
+      +table(t('Network and training setup','Configuração da rede e do treinamento'),[t('Stage','Etapa'),t('Setup','Configuração')],
+        [[t('Input','Entrada'),t('224 × 224 grayscale image','Imagem 224 × 224 em tons de cinza')],
+         [t('Convolutions','Convoluções'),t('3 blocks (16, 32 and 64 filters), with max pooling and 20% dropout','3 blocos (16, 32 e 64 filtros), com max pooling e dropout de 20%')],
+         [t('Dense layer','Camada densa'),t('512 neurons','512 neurônios')],
+         [t('Output','Saída'),t('12 neurons with sigmoid activation, one per finding','12 neurônios com ativação sigmoide, um por achado')],
+         [t('Training','Treinamento'),t('Adam optimiser, binary cross-entropy loss and early stopping (patience of 5 epochs)','Otimizador Adam, perda binary crossentropy e parada antecipada (paciência de 5 épocas)')]])
+      +p('The sigmoid output treats each finding as an independent question, so more than one can be reported for the same image. Dropout reduces overfitting by switching off neurons at random during training [13], and the Adam optimiser adapts the update rate of each parameter [14].','A saída sigmoide trata cada achado como uma pergunta independente, o que permite indicar mais de um na mesma imagem. O dropout reduz o sobreajuste ao desligar neurônios aleatoriamente durante o treinamento [13], e o otimizador Adam ajusta a taxa de atualização de cada parâmetro [14].')
+      +p('The network has about 25.7 million parameters, almost all of them between the last convolution and the dense layer. I chose an architecture with few layers. Some studies show that lightweight models can match large pretrained networks on medical tasks [15], but I did not make that comparison here.','A rede tem cerca de 25,7 milhões de parâmetros, quase todos na ligação entre a última convolução e a camada densa. Optei por uma arquitetura com poucas camadas. Há estudos mostrando que modelos leves podem ter desempenho comparável ao de grandes redes pré-treinadas em tarefas médicas [15], mas não fiz essa comparação neste trabalho.')
+      +p('To add variety to the images, I applied small rotations, shifts, zoom, shear and horizontal flipping. Training stopped at epoch 20, and the weights kept were those of epoch 15, with the lowest validation loss.','Para aumentar a variedade das imagens, apliquei pequenas rotações, deslocamentos, zoom, cisalhamento e espelhamento horizontal. O treinamento parou na 20ª época, e os pesos mantidos foram os da 15ª, a de menor perda na validação.')
+      +table(t('Training progress','Evolução do treinamento'),[t('Epoch','Época'),t('Validation loss','Perda na validação'),t('Validation AUC','AUC na validação')],
+        [[a,n(b),n(c)] for a,b,c in (('1','0.302','0.813'),('5','0.298','0.821'),('10','0.296','0.829'),(t('15 (kept)','15 (pesos mantidos)'),'0.282','0.836'),(t('20 (stop)','20 (parada)'),'0.285','0.842'))])
+      +p('The gain across epochs was small. This suggests the model reached early the limit of what it could extract with this setup, or that the overall AUC is being driven by class frequency.','O ganho ao longo das épocas foi pequeno. Isso sugere que o modelo atingiu cedo o limite do que conseguia extrair com essa configuração, ou que o AUC global está sendo puxado pela frequência das classes.'))
+    app=sec(t('The application','A aplicação'),
+      p('I also built a web interface where you pick a radiograph and get the estimated probabilities. Classification runs in the browser, which lowers server cost. Because the model file was larger than 300 MB, it was converted to a format split into layers, easier to load over the web.','Além do modelo, implementei uma interface web em que a pessoa escolhe uma radiografia e recebe as probabilidades estimadas. A classificação roda no próprio navegador, o que reduz o custo de servidor. Como o arquivo do modelo tinha mais de 300 MB, ele foi convertido para um formato dividido em camadas, mais fácil de carregar pela web.')
+      +'<figure>'+img('chest-xray-upload.png',1986,298,t('Screen to upload a radiograph','Tela de envio de uma radiografia'),'shot paper')+'</figure>'
+      +'<figure>'+img('chest-xray-result.png',1976,504,t('Result screen with the radiograph and estimated probabilities','Tela de resultado com a radiografia e as probabilidades estimadas'),'shot paper')
+      +f'<figcaption class="note">{t("The application shows COVID-19 with 100% probability, <strong>but this answer is wrong</strong>. The radiograph belongs to the collection by Cohen et al. [2], where it is recorded as pneumonia with no mention of COVID-19 (a case of interstitial pneumonia). A high probability does not guarantee a correct diagnosis.","A aplicação mostra COVID-19 com 100% de probabilidade, <strong>mas a resposta está errada</strong>. A radiografia pertence à coleção de Cohen et al. [2], em que está registrada como pneumonia, sem indicação de COVID-19 (um caso de pneumonia intersticial). Uma probabilidade alta não garante um diagnóstico correto.")} '
+      +f'{t("Image","Imagem")}: <a href="https://www.eurorad.org/case/3834">Eurorad, {t("case","caso")} 3834</a>, {t("licence","licença")} <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption></figure>')
+    cloud=sec(t('Cloud architecture','Arquitetura em nuvem'),
+      p('I designed and deployed on AWS an architecture that separates training from serving. It was deployed only for the examining committee to evaluate.','Projetei e implantei na AWS uma arquitetura que separa o treinamento da disponibilização. A implantação foi feita apenas para a avaliação da banca.')
+      +items('ul',[('<strong>S3</strong> stores the images, the trained model and the site files;','o <strong>S3</strong> guarda as imagens, o modelo treinado e os arquivos do site;'),
+        ('<strong>AWS Batch</strong> runs preprocessing and training, on spot instances to cut cost;','o <strong>AWS Batch</strong> executa o pré-processamento e o treinamento, com instâncias spot para reduzir custo;'),
+        ('<strong>CloudFront</strong> delivers the site and the model as static files;','o <strong>CloudFront</strong> distribui o site e o modelo como arquivos estáticos;'),
+        ('<strong>Route 53</strong> gives the distribution its own address.','o <strong>Route 53</strong> associa um endereço próprio à distribuição.')])
+      +'<figure>'+img('chest-xray-architecture.png',1016,572,t('Diagram of the deployed cloud architecture, with labels in Portuguese','Diagrama da arquitetura em nuvem implantada'),'shot paper')+'</figure>')
+    results=sec(t('Results','Resultados'),
+      table(t('Test set, 249 images','Conjunto de teste, 249 imagens'),[t('Metric','Métrica'),t('Value','Valor')],
+        [[t('AUC (all classes together)','AUC (todas as classes em conjunto)'),n('0.84')],[t('Recall','Sensibilidade'),'86%'],[t('Precision','Precisão'),'24%'],[t('Categorical accuracy','Acurácia categórica'),'42%']])
+      +p('Recall and precision were computed with a low decision threshold of 1/12 (about 8%). With it the model finds most findings but raises many false positives: roughly three out of four alerts are wrong. The AUC pools all classes, so it also reflects how often each one appears and says nothing about each disease.','Sensibilidade e precisão foram calculadas com um limiar de decisão baixo, de 1/12 (cerca de 8%). Com ele, o modelo encontra a maior parte dos achados, mas gera muitos falsos positivos: aproximadamente três em cada quatro alertas estão errados. O AUC reúne todas as classes, portanto também reflete a diferença de frequência entre elas e não indica o desempenho em cada doença.')
+      +p('I do not show results per disease because that analysis used only 32 images, with some classes represented by a single case.','Não apresento resultados por doença porque essa análise foi feita com apenas 32 imagens, com algumas classes representadas por um único caso.')
+      +p('How to read the metrics:','Como ler as métricas:')
+      +items('ul',[('<strong>Recall:</strong> of the findings present, how many the model pointed out.','<strong>Sensibilidade:</strong> entre os achados presentes, quantos o modelo apontou.'),
+        ('<strong>Precision:</strong> of the findings the model pointed out, how many were really there.','<strong>Precisão:</strong> entre os achados que o modelo apontou, quantos estavam de fato presentes.'),
+        ('<strong>AUC:</strong> ability to rank positive cases above negative ones across all thresholds. It goes from 0.5 (chance) to 1.0.','<strong>AUC:</strong> capacidade de ordenar casos positivos acima dos negativos, considerando todos os limiares. Vai de 0,5 (acaso) a 1,0.'),
+        ('<strong>Categorical accuracy:</strong> in how many images the most probable finding is the first one present in class order. It says little in a multi-label problem.','<strong>Acurácia categórica:</strong> em quantas imagens o achado mais provável coincide com o primeiro achado presente na ordem das classes. É pouco informativa em um problema multirrótulo.')])
+      +p('With imbalanced data the ROC curve can look optimistic, and the precision and recall curve is usually more informative [16]. That is what happens here: the AUC looks good, but precision is low.','Em dados desbalanceados, a curva ROC pode passar uma impressão otimista, e a curva de precisão e sensibilidade costuma ser mais informativa [16]. É o que se vê aqui: o AUC parece bom, mas a precisão é baixa.'))
+    limits=sec(t('Limits','Limitações'),
+      p('This is an academic experiment and <strong>must not be used for diagnosis</strong>.','Este é um experimento acadêmico e <strong>não deve ser usado para diagnóstico</strong>.')
+      +items('ul',[('<strong>No normal examples.</strong> Images without findings were left out of training, so the model did not learn to recognise a normal exam.','<strong>Sem exemplos normais.</strong> As imagens sem achados ficaram fora do treinamento, então o modelo não aprendeu a reconhecer um exame normal.'),
+        ('<strong>Possible data leakage.</strong> The split was by image rather than by patient, with no fixed seed and reusing saved weights. Results may be optimistic.','<strong>Possível vazamento de dados.</strong> A divisão foi feita por imagem, e não por paciente, sem semente fixa e com reaproveitamento de pesos salvos. Os resultados podem estar otimistas.'),
+        ('<strong>Image origin.</strong> COVID-19 cases come from a different dataset. The model may have learned traits of the source rather than of the disease, a problem already described in the literature [8, 9].','<strong>Origem das imagens.</strong> Os casos de COVID-19 vêm de uma base diferente. O modelo pode ter aprendido características da fonte, e não da doença, um problema já descrito na literatura [8, 9].'),
+        ('<strong>Noisy labels.</strong> The automatic NIH labels contain errors [11].','<strong>Rótulos ruidosos.</strong> Os rótulos automáticos da base NIH têm erros [11].'),
+        ('<strong>No clinical validation.</strong> The system was not tested in a real setting or compared with specialist reading.','<strong>Sem validação clínica.</strong> O sistema não foi testado em ambiente real nem comparado com a leitura de especialistas.'),
+        ('<strong>Evaluation on altered images.</strong> The random training transforms were also applied to validation and test.','<strong>Avaliação com imagens alteradas.</strong> As transformações aleatórias do treinamento também foram aplicadas na validação e no teste.')]))
+    nxt=sec(t('What I would do differently','O que eu faria diferente'),
+      items('ol',[('Include radiographs without findings.','Incluir radiografias sem achados.'),
+        ('Split training, validation and test by patient, with a fixed seed.','Separar treino, validação e teste por paciente, com semente fixa.'),
+        ('Evaluate each disease on the full test set, without random transforms.','Avaliar cada doença no conjunto de teste completo, sem transformações aleatórias.'),
+        ('Test the model on images from a source not used in training.','Testar o modelo com imagens de uma fonte não usada no treinamento.'),
+        ('Compare the CNN with pretrained networks through transfer learning.','Comparar a CNN com redes pré-treinadas, por meio de transferência de aprendizado.'),
+        ('Finish the explainability step. I started experiments with LIME [17] without reaching a result. Grad-CAM [18] would be another way to show the regions behind each answer.','Concluir a etapa de explicabilidade. Cheguei a iniciar testes com LIME [17], sem chegar a um resultado. Grad-CAM [18] seria outra opção para mostrar as regiões que influenciaram cada resposta.'),
+        ('Report precision and recall curves, with confidence intervals.','Relatar curvas de precisão e sensibilidade, com intervalos de confiança.')]))
+    learned=sec(t('What I learned','O que aprendi'),
+      p('Building the system end to end showed that training a model is only part of the job. How the data is split, where the images come from and which metrics are chosen change what can be concluded from a result, especially in a health application.','Construir o sistema de ponta a ponta mostrou que treinar um modelo é só uma parte do trabalho. A forma de separar os dados, a origem das imagens e a escolha das métricas mudam o que se pode concluir de um resultado, principalmente em uma aplicação de saúde.')
+      +'<p class="stack">Python, TensorFlow, Keras, scikit-learn, pandas, Jupyter, AWS</p>')
+    refs=sec(t('References','Referências'),
+      '<ol class="refs">'+''.join(f'<li>{a} <a href="{u}" hreflang="en">{title}</a>. {venue}.</li>' for a,title,venue,u in REFS)+'</ol>')
+    return page(lang,'chest-xray.html',t('Chest radiograph classification with neural networks: Samuel Freitas','Classificação de radiografias de tórax com redes neurais: Samuel Freitas'),
+      t('A master’s proof of concept: a CNN for 12 chest findings, a web application on AWS and the limits of its results.','Prova de conceito de mestrado: uma CNN para 12 achados no tórax, uma aplicação web na AWS e os limites dos resultados.'),
+      '\n'.join([intro,summary,problem,related,data,model,app,cloud,results,limits,nxt,learned,refs]))
 
 for lang,d in (('en',P),('pt',P+'/pt')):
-    for name,fn in (('index.html',index),('geocoder.html',case),('parallel-sort.html',case_sort)):
+    for name,fn in (('index.html',index),('geocoder.html',case),('parallel-sort.html',case_sort),('chest-xray.html',case_xray)):
         h=fn(lang).replace('</section><','</section>\n<').replace('</article><','</article>\n<')
         if lang=='pt' and name=='index.html': h=h.replace('href="geocoder.html">Ler','href="geocoder.html">Ler')
         open(f'{d}/{name}','w').write(h)
@@ -214,7 +361,7 @@ AI_TRAINING=['GPTBot','ClaudeBot','Google-Extended','Applebot-Extended','CCBot',
 open(P+'/robots.txt','w').write('# Search engines are welcome. AI training crawlers are not.\n'
   +''.join(f'User-agent: {a}\n' for a in AI_TRAINING)+'Disallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n')
 urls=''
-for name in ('','geocoder.html','parallel-sort.html'):
+for name in ('','geocoder.html','parallel-sort.html','chest-xray.html'):
     alt=''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{name}"/>' for h,pre in (('en',''),('pt-BR','pt/'),('x-default','')))
     urls+=''.join(f'<url><loc>{SITE}{pre}{name}</loc>{alt}</url>\n' for pre in ('','pt/'))
 open(P+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+urls+'</urlset>\n')
@@ -222,7 +369,7 @@ open(P+'/README.md','w').write('''# Portfólio
 
 Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
-- Inglês (padrão): `index.html`, `geocoder.html` e `parallel-sort.html`
+- Inglês (padrão): `index.html`, `geocoder.html`, `parallel-sort.html` e `chest-xray.html`
 - Português: os mesmos arquivos em `pt/`
 - Currículos em PDF: `cv/`
 - Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)

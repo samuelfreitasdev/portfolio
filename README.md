@@ -2,7 +2,7 @@
 
 Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
-- Inglês (padrão): `index.html`, `geocoder.html` e `parallel-sort.html`
+- Inglês (padrão): `index.html`, `geocoder.html`, `parallel-sort.html` e `chest-xray.html`
 - Português: os mesmos arquivos em `pt/`
 - Currículos em PDF: `cv/`
 - Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)

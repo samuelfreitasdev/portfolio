@@ -16,17 +16,19 @@ Site estático publicado em https://samuelfreitas.com.br com GitHub Pages, a par
 | Aparência | `styles.css`, `base.css`, `tokens.css` |
 | Currículos | `cv/` |
 
-`index.html`, `geocoder.html`, `parallel-sort.html`, `pt/`, `robots.txt`, `sitemap.xml` e `README.md` são gerados. Nunca os edite à mão: a próxima geração apaga a mudança.
+`index.html`, `geocoder.html`, `parallel-sort.html`, `chest-xray.html`, `pt/`, `robots.txt`, `sitemap.xml` e `README.md` são gerados. Nunca os edite à mão: a próxima geração apaga a mudança.
 
 ## Passos
 
 1. Antes de gerar, rode `git status` e `git diff`. Se um arquivo gerado tiver uma mudança que não está em `tools/build.py`, leve a mudança para o script primeiro.
 2. Edite o script. Todo texto vai nos dois idiomas, na forma `t("English", "Português")`.
-3. Gere as páginas:
+3. Gere as páginas você mesmo, sem pedir para a pessoa rodar:
 
     ```bash
     python3 tools/build.py
     ```
+
+    O gerador lê o e-mail de contato da variável de ambiente `CONTACT_EMAIL`, que a pessoa define uma única vez no próprio shell. Se ele avisar que a variável falta, peça para ela definir. Não escreva o endereço no script, na skill nem em arquivos de configuração, e não defina a variável por ela. Se o comando for bloqueado por permissão, avise e não contorne o bloqueio.
 
 4. Leia o `git diff`. Só deve aparecer o que foi pedido.
 5. Se a mudança for visual, confira no desktop e em 375 px de largura, nos temas claro e escuro. `?tema=light` e `?tema=dark` na URL forçam o tema.

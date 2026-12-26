@@ -121,3 +121,8 @@ thead th { color: var(--color-muted); }
 .origin .text-link { margin-right: var(--space-lg); }
 .actions--cv { margin-top: var(--space-sm); }
 .timeline .degree { margin-top: var(--space-xs); color: var(--color-ink); font-weight: 600; }
+.story ol, .story ul:not([class]) { margin-block: var(--space-xs) 0; padding-left: 1.25em; max-width: 62ch; color: var(--color-ink-2); }
+.story li + li { margin-top: var(--space-xs); }
+.refs { overflow-wrap: anywhere; font-size: var(--text-sm); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-xs); }
+.paper { background: #fff; }
