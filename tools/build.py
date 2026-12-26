@@ -63,8 +63,8 @@ def index(lang):
           'dbscan':t('DBSCAN uses only the densest group','O DBSCAN usa só o grupo mais denso'),
           'media':t('The mean is pulled by far-off points','A média é puxada pelos pontos distantes')}
     ask=t('Where is the delivery really? Made-up data.','Onde fica a entrega de verdade? Dados inventados.')
-    hero=(f'<div class="container hero"><div><h1>{t("Backend, events and maps.","Backend, eventos e mapas.")}</h1>'
-      f'<p class="lead">{t("I build event-driven integration platforms for logistics and fleet management.","Construo plataformas de integração orientadas a eventos para logística e gestão de frotas.")}</p>'
+    hero=(f'<div class="container hero"><div><h1>{t("Software engineer.","Engenheiro de software.")}</h1>'
+      f'<p class="lead">{t("Backend, maps, computer vision and mobile: I like to understand the problem, measure it and only then choose the solution. Currently, event-driven integrations for logistics.","Backend, mapas, visão computacional e mobile: gosto de entender o problema, medir e só então escolher a solução. Atualmente, integrações orientadas a eventos para logística.")}</p>'
       f'<div class="actions"><a class="btn btn--primary" href="#{t("projects","projetos")}">{t("See projects","Ver projetos")}</a></div><div class="actions actions--cv">{cvlinks}</div></div>'
       f'<figure class="well">{svg}<div class="solvers" role="group" aria-label="{t("Choose the solver","Escolha o solver")}">'
       f'<button type="button" class="btn" data-s="mediana" aria-pressed="true">{t("Median","Mediana")}</button><button type="button" class="btn" data-s="dbscan" aria-pressed="false">DBSCAN</button><button type="button" class="btn" data-s="media" aria-pressed="false">{t("Mean","Média")}</button><output class="readout">x 290, y 203</output></div>'
