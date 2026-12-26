@@ -16,7 +16,7 @@ Site estático publicado em https://samuelfreitas.com.br com GitHub Pages, a par
 | Aparência | `styles.css`, `base.css`, `tokens.css` |
 | Currículos | `cv/` |
 
-`index.html`, `geocoder.html`, `pt/`, `robots.txt`, `sitemap.xml` e `README.md` são gerados. Nunca os edite à mão: a próxima geração apaga a mudança.
+`index.html`, `geocoder.html`, `parallel-sort.html`, `pt/`, `robots.txt`, `sitemap.xml` e `README.md` são gerados. Nunca os edite à mão: a próxima geração apaga a mudança.
 
 ## Passos
 

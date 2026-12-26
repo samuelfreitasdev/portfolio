@@ -82,7 +82,11 @@ def index(lang):
     j2=(f'<article class="project">{shots(up,"json.png","json-light.png",t("Spec Studio debugger","Depurador do Spec Studio"),w=(2560,1600))}<div class="case"><h3>json2json</h3>'
       f'<p>{t("Turns one JSON into another from a specification, with a web studio to debug it.","Transforma um JSON em outro a partir de uma especificação, com um estúdio web para depurar.")}</p>'
       f'<p class="stack">Kotlin, JSONPath, PostgreSQL, React</p><a class="text-link" href="{MEDIUM}/turning-one-json-into-another-with-a-spec-not-code-72b517d2eafc">{t("Read the article","Ler o artigo (em inglês)")}</a><br><a class="text-link" href="{GH}/sf-json-2-json">{t("Code on GitHub","Código no GitHub")}</a></div></article>')
-    projects=(f'<section class="section" id="{t("projects","projetos")}"><div class="container"><div class="head"><h2>{t("Projects","Projetos")}</h2></div>{geo}<div class="duo">{route}{j2}</div></div></section>')
+    sort=(f'<article class="project project--after">{shots(up,"parallel-sort.png","parallel-sort-light.png",t("Parallel sort demo screen","Tela da demonstração de ordenação paralela"))}<div class="case"><h3>Parallel Sort</h3>'
+      f'<p>{t("A linked list sorted in parallel, with a demo of the operating system concepts behind it.","Uma lista encadeada ordenada em paralelo, com uma demonstração dos conceitos de sistemas operacionais por trás.")}</p>'
+      f'<p class="facts">{t("About 5 times faster with 8 threads on a million numbers.","Cerca de 5 vezes mais rápida com 8 threads em um milhão de números.")}</p><p class="stack">Kotlin, ForkJoinPool, Docker</p>'
+      f'<a class="text-link" href="parallel-sort.html">{t("Read the case study","Ler o estudo de caso")}</a><br><a class="text-link" href="https://samuelfreitasdev.github.io/so-parallel-sort/">{t("Try the demo","Ver a demonstração")}</a><br><a class="text-link" href="{GH}/so-parallel-sort">{t("Code on GitHub","Código no GitHub")}</a></div></article>')
+    projects=(f'<section class="section" id="{t("projects","projetos")}"><div class="container"><div class="head"><h2>{t("Projects","Projetos")}</h2></div>{geo}<div class="duo">{route}{j2}</div>{sort}</div></section>')
     skills=[
       (t('Backend and architecture','Backend e arquitetura'),t('Go, Kotlin, Java, C#, TypeScript and Python. Microservices, event-driven design, Kafka, JSON Schema, REST and GraphQL.','Go, Kotlin, Java, C#, TypeScript e Python. Microsserviços, arquitetura orientada a eventos, Kafka, JSON Schema, REST e GraphQL.')),
       (t('AWS and operations','AWS e operação'),t('AWS, Docker, Terraform and CI/CD. OpenTelemetry, Prometheus and Grafana.','AWS, Docker, Terraform e CI/CD. OpenTelemetry, Prometheus e Grafana.')),
@@ -158,8 +162,51 @@ def case(lang):
       t('Nine location estimators for noisy GPS coordinates, measured side by side.','Nove estimadores de localização para coordenadas de GPS com erro, medidos lado a lado.'),
       '\n'.join([intro,problem,solvers,results,arch,limits,more]))
 
+def case_sort(lang):
+    t=lambda en,pt: en if lang=='en' else pt
+    up='' if lang=='en' else '../'
+    n=lambda v: v if lang=='en' else v.replace('.',',')
+    repo=GH+'/so-parallel-sort'
+    demo='https://samuelfreitasdev.github.io/so-parallel-sort/'
+    def sec(h,inner): return f'<section class="section"><div class="container story"><h2>{h}</h2><div>{inner}</div></div></section>'
+    def table(cap,head,rows):
+        th=''.join(f'<th scope="col">{x}</th>' for x in head)
+        tr=''.join('<tr><th scope="row">'+r[0]+'</th>'+''.join(f'<td>{x}</td>' for x in r[1:])+'</tr>' for r in rows)
+        return f'<div class="table-wrap" tabindex="0" role="region" aria-label="{cap}"><table><caption>{cap}</caption><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+    alt=t('Demo screen: ten reader threads, four sorting threads and a time chart','Tela da demonstração: dez threads lendo, quatro ordenando e um gráfico de tempo')
+    intro=(f'<div class="container intro"><h1>{t("Parallel sort: when more threads made it slower","Ordenação paralela: quando mais threads deixavam mais lento")}</h1>'
+      f'<p class="lead">{t("A case study on a 2019 operating systems assignment, measured again and fixed.","Um estudo de caso sobre um trabalho de sistemas operacionais de 2019, medido de novo e corrigido.")}</p>'
+      f'<p class="actions"><a class="btn btn--primary" href="{demo}">{t("Try the demo","Ver a demonstração")}</a></p></div>')
+    problem=sec(t('The problem','O problema'),
+      f'<p>{t("Read numbers from ten files with ten threads into one linked list, sort it in parallel and measure the time with 1 to 20 threads.","Ler números de dez arquivos com dez threads para uma única lista encadeada, ordenar em paralelo e medir o tempo com 1 a 20 threads.")}</p>'
+      f'<p>{t("Measuring the original code showed that the parallel part did not work: with 20 threads and 110,011 numbers it took 186.7 ms, against 16.7 ms with one.","Ao medir o código original, a parte paralela não funcionava: com 20 threads e 110.011 números levava 186,7 ms, contra 16,7 ms com uma.")}</p>'
+      +shots(up,"parallel-sort.png","parallel-sort-light.png",alt))
+    fixes=sec(t('Three causes, three fixes','Três causas, três correções'),
+      '<dl class="skills">'
+      f'<div><dt>{t("Too many tasks","Tarefas demais")}</dt><dd>{t("The number of threads was really the depth of the split, so with 20 the list was split down to single numbers, more than a hundred thousand tasks. Now a pool has exactly that many threads and small pieces are sorted in sequence.","O número de threads era na verdade a profundidade da divisão, então com 20 a lista era dividida até sobrar um número só, mais de cem mil tarefas. Agora um pool tem exatamente essa quantidade de threads e pedaços pequenos são ordenados em sequência.")}</dd></div>'
+      f'<div><dt>{t("Stack overflow","Estouro de pilha")}</dt><dd>{t("The merge called itself once per number. It is now a loop.","A intercalação chamava a si mesma uma vez por número. Agora é um laço.")}</dd></div>'
+      f'<div><dt>{t("Serial last step","Último passo serial")}</dt><dd>{t("The final merge ran on one thread. A list has no random access, so each sorted piece keeps a sample of one node in 512, used to cut both lists at the same values and merge the ranges in parallel.","A intercalação final rodava em uma thread. Uma lista não tem acesso aleatório, então cada pedaço ordenado guarda uma amostra de um nó a cada 512, usada para cortar as duas listas nos mesmos valores e intercalar as faixas em paralelo.")}</dd></div></dl>')
+    res=[('1','0.76','13.2','204'),('2','0.69','7.7','105'),('4','0.60','5.0','58'),('8','0.70','4.1','41'),('20','0.78','4.7','42')]
+    results=sec(t('What the measurement shows','O que a medição mostra'),
+      table(t('Sorting time in milliseconds, 8-core machine, median of 11 runs','Tempo de ordenação em milissegundos, máquina com 8 núcleos, mediana de 11 execuções'),
+        ['Threads',t('10,000','10.000'),t('110,011','110.011'),t('1,000,000','1.000.000')],[[a]+[n(x) for x in r] for a,*r in res])
+      +f'<p>{t("With 10,000 numbers, threads bring nothing: the list is too small to pay for starting them. With a million, 8 threads are about 5 times faster than one, and going beyond the number of cores does not help.","Com 10.000 números, as threads não trazem nada: a lista é pequena demais para compensar o custo de iniciá-las. Com um milhão, 8 threads são cerca de 5 vezes mais rápidas que uma, e passar do número de núcleos não ajuda.")}</p>'
+      +f'<p>{t("Copying the numbers to an array, sorting it with the Java library and building the list again took 17 ms for a million numbers with 8 threads, against 41 ms for the list. The assignment requires a linked list, so it stays, but this is what it costs: following pointers is expensive for the processor cache.","Copiar os números para um array, ordenar com a biblioteca do Java e montar a lista de novo levou 17 ms para um milhão de números com 8 threads, contra 41 ms da lista. O enunciado exige lista encadeada, então ela fica, mas é isto que custa: seguir ponteiros sai caro para o cache do processador.")}</p>')
+    concepts=sec(t('Operating system concepts','Conceitos de sistemas operacionais'),
+      f'<p>{t("Threads and shared memory, a race condition and the lock that prevents it, join, a thread pool with work stealing and the limits described by Amdahl. The demo shows the reading with and without the lock, and each concept links to the lines of code that apply it.","Threads e memória compartilhada, uma condição de corrida e o lock que a evita, join, um pool de threads com roubo de tarefas e os limites descritos por Amdahl. A demonstração mostra a leitura com e sem lock, e cada conceito aponta para as linhas do código que o aplicam.")}</p>')
+    arch=sec(t('How it is built','Como foi construído'),
+      f'<p>{t("Kotlin on the JDK fork/join framework, with no web framework: the demo uses the HTTP server of the JDK and a single HTML page, published as a static site that replays recorded runs. Unit, integration and concept tests run on every pull request, and Docker and a Makefile run it locally.","Kotlin sobre o fork/join do JDK, sem framework web: a demonstração usa o servidor HTTP do JDK e uma única página HTML, publicada como site estático que reproduz execuções gravadas. Testes unitários, de integração e de conceitos rodam em cada pull request, e Docker com um Makefile executam tudo localmente.")}</p><p class="stack">Kotlin, ForkJoinPool, JUnit, Docker, GitHub Actions</p>')
+    limits=sec(t('Limits','Limites'),f'<p>{t("The timings come from one machine and random numbers, so they compare versions and are not a general benchmark. The demo pauses the threads on purpose so they can be followed, and forces the bad order when the lock is off.","Os tempos vêm de uma máquina e de números aleatórios, então comparam versões e não são um benchmark geral. A demonstração pausa as threads de propósito para dar para acompanhar, e força a ordem ruim quando o lock está desligado.")}</p>')
+    more=sec(t('Read more','Leia mais'),
+      f'<ul class="contact"><li><small>{t("Demo","Demonstração")}</small><a class="text-link" href="{demo}">so-parallel-sort</a></li>'
+      f'<li><small>{t("Concepts and references","Conceitos e referências")}</small><a class="text-link" href="{repo}/blob/master/docs/os-concepts{t("",".pt-BR")}.md">{t("Operating system concepts","Conceitos de sistemas operacionais")}</a></li>'
+      f'<li><small>GitHub</small><a class="text-link" href="{repo}">so-parallel-sort</a></li></ul>')
+    return page(lang,'parallel-sort.html',t('Parallel merge sort case study in Kotlin: Samuel Freitas','Estudo de caso de merge sort paralelo em Kotlin: Samuel Freitas'),
+      t('A parallel sort that got slower with more threads, measured and fixed.','Uma ordenação paralela que ficava mais lenta com mais threads, medida e corrigida.'),
+      '\n'.join([intro,problem,fixes,results,concepts,arch,limits,more]))
+
 for lang,d in (('en',P),('pt',P+'/pt')):
-    for name,fn in (('index.html',index),('geocoder.html',case)):
+    for name,fn in (('index.html',index),('geocoder.html',case),('parallel-sort.html',case_sort)):
         h=fn(lang).replace('</section><','</section>\n<').replace('</article><','</article>\n<')
         if lang=='pt' and name=='index.html': h=h.replace('href="geocoder.html">Ler','href="geocoder.html">Ler')
         open(f'{d}/{name}','w').write(h)
@@ -167,7 +214,7 @@ AI_TRAINING=['GPTBot','ClaudeBot','Google-Extended','Applebot-Extended','CCBot',
 open(P+'/robots.txt','w').write('# Search engines are welcome. AI training crawlers are not.\n'
   +''.join(f'User-agent: {a}\n' for a in AI_TRAINING)+'Disallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: '+SITE+'sitemap.xml\n')
 urls=''
-for name in ('','geocoder.html'):
+for name in ('','geocoder.html','parallel-sort.html'):
     alt=''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{pre}{name}"/>' for h,pre in (('en',''),('pt-BR','pt/'),('x-default','')))
     urls+=''.join(f'<url><loc>{SITE}{pre}{name}</loc>{alt}</url>\n' for pre in ('','pt/'))
 open(P+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+urls+'</urlset>\n')
@@ -175,8 +222,8 @@ open(P+'/README.md','w').write('''# Portfólio
 
 Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
-- Inglês (padrão): `index.html` e `geocoder.html`
-- Português: `pt/index.html` e `pt/geocoder.html`
+- Inglês (padrão): `index.html`, `geocoder.html` e `parallel-sort.html`
+- Português: os mesmos arquivos em `pt/`
 - Currículos em PDF: `cv/`
 - Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)
 

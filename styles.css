@@ -71,6 +71,8 @@
 .project { padding: var(--space-xl); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); }
 .duo { margin-top: var(--space-2xl); }
 #projetos .duo { align-items: stretch; }
+.project--after { margin-top: var(--space-2xl); }
+.intro .actions { margin-top: var(--space-lg); }
 .duo .project { display: flex; flex-direction: column; }
 .duo .case { display: flex; flex-direction: column; flex: 1; }
 .duo .case > :last-child { margin-top: auto; }
