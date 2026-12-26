@@ -126,3 +126,6 @@ thead th { color: var(--color-muted); }
 .refs { overflow-wrap: anywhere; font-size: var(--text-sm); }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-xs); }
 .paper { background: #fff; }
+.to-top { position: fixed; right: var(--space-md); bottom: var(--space-md); z-index: var(--z-toast); background: var(--color-paper-2); }
+.to-top:hover { background: var(--color-paper-3); }
+.footer { padding-bottom: calc(var(--space-2xl) + var(--space-xl)); }

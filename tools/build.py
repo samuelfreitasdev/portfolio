@@ -34,7 +34,9 @@ def page(lang,name,title,desc,body,extra_js=''):
     url=lambda l: SITE+('' if l=='en' else 'pt/')+('' if name=='index.html' else name)
     other=('pt/'+name) if lang=='en' else ('../'+name)
     olabel,olang,oname=('PT','pt-BR','Ver em português') if lang=='en' else ('EN','en','Read in English')
-    nav=(f'<a href="{pre}#{t("projects","projetos")}">{t("Projects","Projetos")}</a>'
+    current=' aria-current="page"' if name=='index.html' else ''
+    nav=(f'<a href="{pre or "#top"}"{current}>{t("Home","Início")}</a>'
+         f'<a href="{pre}#{t("projects","projetos")}">{t("Projects","Projetos")}</a>'
          f'<a href="{pre}#{t("experience","experiencia")}">{t("Experience","Experiência")}</a>'
          f'<a href="{pre}#{t("about","sobre")}">{t("About","Sobre")}</a>'
          f'<a href="{GH}">GitHub</a>'
@@ -42,13 +44,15 @@ def page(lang,name,title,desc,body,extra_js=''):
          f'<button type="button" class="theme">{t("Light theme","Tema claro")}</button>')
     theme=('<script>{const r=document.documentElement,b=document.querySelector(".theme"),m=matchMedia("(prefers-color-scheme: light)"),sys=()=>m.matches?"light":"dark",p=()=>b.textContent=r.dataset.theme==="light"?'
       f'"{t("Dark theme","Tema escuro")}":"{t("Light theme","Tema claro")}";p();b.addEventListener("click",()=>{{r.dataset.theme=r.dataset.theme==="light"?"dark":"light";try{{r.dataset.theme===sys()?localStorage.removeItem("tema"):localStorage.setItem("tema",r.dataset.theme)}}catch(e){{}};p()}});m.addEventListener("change",()=>{{let c;try{{c=localStorage.getItem("tema")}}catch(e){{}}if(!c){{r.dataset.theme=sys();p()}}}})}}</script>')
+    totop=(f'<button type="button" class="btn to-top" aria-label="{t("Back to top","Voltar ao topo")}" hidden><span aria-hidden="true">↑</span>&nbsp;{t("Top","Topo")}</button>\n'
+      '<script>{const b=document.querySelector(".to-top"),u=()=>b.hidden=scrollY<400;u();addEventListener("scroll",u,{passive:true});b.addEventListener("click",()=>{document.querySelector(".wordmark").focus({preventScroll:true});scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})})}</script>\n')
     return (f'<!doctype html>\n<html lang="{t("en","pt-BR")}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
       f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url(lang)}">\n'
       f'<link rel="alternate" hreflang="en" href="{url("en")}">\n<link rel="alternate" hreflang="pt-BR" href="{url("pt")}">\n<link rel="alternate" hreflang="x-default" href="{url("en")}">\n'
       f'<meta property="og:type" content="website">\n<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url(lang)}">\n<meta property="og:image" content="{SITE}img/geocoder.png">\n'
       f'{person(lang) if name=="index.html" else ""}{HEADJS}\n{FONTS}\n<link rel="stylesheet" href="{up}styles.css">\n</head>\n<body>\n<a class="skip" href="#top">{t("Skip to content","Pular para o conteúdo")}</a>\n'
       f'<header class="container"><div class="nav"><a class="wordmark" href="{pre or "#top"}">Samuel Freitas</a><nav class="links" aria-label="{t("Main","Principal")}">{nav}</nav></div></header>\n'
-      f'<main id="top">\n{body}\n</main>\n<footer class="footer"><div class="container"><span>Samuel Freitas</span><a class="text-link" href="{GH}">GitHub</a></div></footer>\n{extra_js}{theme}\n</body>\n</html>\n')
+      f'<main id="top">\n{body}\n</main>\n<footer class="footer"><div class="container"><span>Samuel Freitas</span><a class="text-link" href="{GH}">GitHub</a></div></footer>\n{totop}{extra_js}{theme}\n</body>\n</html>\n')
 
 def shots(up,a,b,alt,w=(1280,800),lw=None):
     lw=lw or w
