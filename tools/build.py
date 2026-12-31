@@ -26,6 +26,9 @@ def person(lang):
       'sameAs':[GH,'https://www.linkedin.com/in/fresamuel',MEDIUM]}
     return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False,separators=(',',':'))+'</script>\n'
 
+# imagem de prévia de compartilhamento (og:image) de cada página
+OG_IMAGES={'index.html':'og-home-{lang}.jpg','geocoder.html':'geocoder.png','parallel-sort.html':'parallel-sort.png',
+    'chest-xray.html':'og-chest-xray.jpg','coin-counting.html':'og-coin-counting.jpg'}
 def page(lang,name,title,desc,body,extra_js=''):
     t=lambda en,pt: en if lang=='en' else pt
     up='' if lang=='en' else '../'
@@ -49,7 +52,7 @@ def page(lang,name,title,desc,body,extra_js=''):
     return (f'<!doctype html>\n<html lang="{t("en","pt-BR")}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
       f'<title>{title}</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url(lang)}">\n'
       f'<link rel="alternate" hreflang="en" href="{url("en")}">\n<link rel="alternate" hreflang="pt-BR" href="{url("pt")}">\n<link rel="alternate" hreflang="x-default" href="{url("en")}">\n'
-      f'<meta property="og:type" content="website">\n<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url(lang)}">\n<meta property="og:image" content="{SITE}img/geocoder.png">\n'
+      f'<meta property="og:type" content="website">\n<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url(lang)}">\n<meta property="og:image" content="{SITE}img/{OG_IMAGES[name].format(lang=lang)}">\n'
       f'{person(lang) if name=="index.html" else ""}{HEADJS}\n{FONTS}\n<link rel="stylesheet" href="{up}styles.css">\n</head>\n<body>\n<a class="skip" href="#top">{t("Skip to content","Pular para o conteúdo")}</a>\n'
       f'<header class="container"><div class="nav"><a class="wordmark" href="{pre or "#top"}">Samuel Freitas</a><nav class="links" aria-label="{t("Main","Principal")}">{nav}</nav></div></header>\n'
       f'<main id="top">\n{body}\n</main>\n<footer class="footer"><div class="container"><span>Samuel Freitas</span><a class="text-link" href="{GH}">GitHub</a></div></footer>\n{totop}{extra_js}{theme}\n</body>\n</html>\n')
