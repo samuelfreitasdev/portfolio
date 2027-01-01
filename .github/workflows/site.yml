@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # CONTACT_EMAIL é uma variável do ambiente github-pages, que só aceita a main. PRs ficam fora dele.
+    environment: ${{ github.event_name != 'pull_request' && 'github-pages' || '' }}
     env:
       # PRs usam um endereço de exemplo se a variável não existir; a publicação exige a real.
       CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || (github.event_name == 'pull_request' && 'ci@example.com') || '' }}
