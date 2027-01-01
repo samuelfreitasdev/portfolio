@@ -1,0 +1,8 @@
+services:
+  site:
+    build:
+      context: .
+      args:
+        CONTACT_EMAIL: ${CONTACT_EMAIL:?defina CONTACT_EMAIL no shell ou no arquivo .env}
+    ports:
+      - "127.0.0.1:${PORT:-8080}:80"
