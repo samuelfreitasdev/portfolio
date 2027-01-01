@@ -9,3 +9,5 @@ RUN CONTACT_EMAIL="$CONTACT_EMAIL" npm run build
 
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
+# como no GitHub Pages, um endereço inexistente mostra o 404.html
+RUN sed -i 's|#error_page  404 .*|error_page 404 /404.html;|' /etc/nginx/conf.d/default.conf

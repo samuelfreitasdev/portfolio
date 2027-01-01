@@ -24,6 +24,10 @@
 .demo-head h2 { font-size: var(--text-title); }
 .demo-head h2 + p { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
 .demo-eyebrow { margin-bottom: var(--space-2xs); font-family: var(--font-outlier); font-size: var(--text-xs); color: var(--color-accent); }
+.door { fill: var(--color-ink); stroke: var(--color-paper); stroke-width: 2; }
+/* o título acompanha a largura da coluna, para "de software." não quebrar */
+.hero > div { container-type: inline-size; }
+.hero h1 { font-size: min(var(--text-display), 16cqi); }
 .map { width: 100%; height: auto; background: var(--color-paper-3); }
 .road { stroke: var(--color-rule); fill: none; }
 .point { fill: var(--color-accent); }

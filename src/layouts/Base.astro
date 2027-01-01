@@ -6,10 +6,12 @@ const SITE = 'https://samuelfreitas.com.br/';
 const GH = 'https://github.com/samuelfreitasdev';
 const isHome = name === 'index.html';
 const url = (l) => SITE + (l === 'en' ? '' : 'pt/') + (isHome ? '' : name);
-const up = lang === 'en' ? '' : '../';
-const pre = isHome ? '' : 'index.html';
+// a 404 é servida em qualquer caminho, então usa endereços absolutos
+const isNotFound = name === '404.html';
+const up = isNotFound ? '/' : lang === 'en' ? '' : '../';
+const pre = isNotFound ? '/' : isHome ? '' : 'index.html';
 const home = pre || '#top';
-const other = lang === 'en' ? `pt/${name}` : `../${name}`;
+const other = isNotFound ? '/pt/' : lang === 'en' ? `pt/${name}` : `../${name}`;
 const [olabel, olang, oname] = lang === 'en' ? ['PT', 'pt-BR', 'Ver em português'] : ['EN', 'en', 'Read in English'];
 const themeScript = `{const r=document.documentElement,b=document.querySelector(".theme"),m=matchMedia("(prefers-color-scheme: light)"),sys=()=>m.matches?"light":"dark",p=()=>b.textContent=r.dataset.theme==="light"?"${t('Dark theme', 'Tema escuro')}":"${t('Light theme', 'Tema claro')}";p();b.addEventListener("click",()=>{r.dataset.theme=r.dataset.theme==="light"?"dark":"light";try{r.dataset.theme===sys()?localStorage.removeItem("tema"):localStorage.setItem("tema",r.dataset.theme)}catch(e){};p()});m.addEventListener("change",()=>{let c;try{c=localStorage.getItem("tema")}catch(e){}if(!c){r.dataset.theme=sys();p()}})}`;
 ---
@@ -20,6 +22,7 @@ const themeScript = `{const r=document.documentElement,b=document.querySelector(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
+{!isNotFound && <>
 <link rel="canonical" href={url(lang)}>
 <link rel="alternate" hreflang="en" href={url('en')}>
 <link rel="alternate" hreflang="pt-BR" href={url('pt')}>
@@ -29,6 +32,8 @@ const themeScript = `{const r=document.documentElement,b=document.querySelector(
 <meta property="og:description" content={description}>
 <meta property="og:url" content={url(lang)}>
 <meta property="og:image" content={`${SITE}img/${image}`}>
+</>}
+<link rel="icon" href={`${up}favicon.svg`} type="image/svg+xml">
 {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 <script is:inline>let q=new URLSearchParams(location.search).get("tema");try{q=q||localStorage.getItem("tema")}catch(e){}document.documentElement.dataset.theme=q||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Geist+Mono:wght@400&display=swap">
