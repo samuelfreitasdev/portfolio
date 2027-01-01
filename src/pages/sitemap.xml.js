@@ -1,6 +1,7 @@
 // Páginas novas entram sozinhas no sitemap.
 const pages = Object.keys(import.meta.glob('./*.astro'))
   .map((p) => p.slice(2, -'.astro'.length))
+  .filter((n) => n !== '404')
   .map((n) => (n === 'index' ? '' : `${n}.html`))
   .sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
 
