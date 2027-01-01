@@ -1,0 +1,6 @@
+---
+// Captura de tela nas versões de tema escuro e claro; o CSS mostra uma delas.
+const { dark, light, alt, size, lightSize } = Astro.props;
+const up = Astro.url.pathname.startsWith('/pt') ? '../' : '';
+---
+<img loading="lazy" class="shot shot--dark" src={`${up}img/${dark}`} alt={alt} width={size[0]} height={size[1]}><img loading="lazy" class="shot shot--light" src={`${up}img/${light}`} alt={alt} width={lightSize[0]} height={lightSize[1]}>

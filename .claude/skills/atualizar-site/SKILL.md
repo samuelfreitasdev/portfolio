@@ -1,39 +1,38 @@
 ---
 name: atualizar-site
-description: Atualiza o conteúdo do portfólio (textos, projetos, artigos, experiência, currículo) pelo gerador, confere o resultado e publica. Use quando pedirem para mudar, adicionar ou remover algo no site, ou para publicá-lo.
+description: Atualiza o conteúdo do portfólio (textos, projetos, artigos, experiência, currículo) nas páginas Astro, confere o resultado e publica. Use quando pedirem para mudar, adicionar ou remover algo no site, ou para publicá-lo.
 ---
 
 # Atualizar o site
 
-Site estático publicado em https://samuelfreitas.com.br com GitHub Pages, a partir da branch `main`.
+Site estático publicado em https://samuelfreitas.com.br com GitHub Pages, a partir da branch `main`, pelo workflow `.github/workflows/site.yml`.
 
 ## Onde editar
 
 | O que mudar | Arquivo |
 |---|---|
-| Textos, projetos, links, experiência, títulos, dados para busca | `tools/build.py` |
-| Desenho do mapa da página inicial | `tools/map.svg` |
-| Aparência | `styles.css`, `base.css`, `tokens.css` |
-| Currículos | `cv/` |
-
-`index.html`, `geocoder.html`, `parallel-sort.html`, `chest-xray.html`, `coin-counting.html`, `pt/`, `robots.txt`, `sitemap.xml` e `README.md` são gerados. Nunca os edite à mão: a próxima geração apaga a mudança.
+| Textos, projetos, links, experiência | `src/pages/` (inglês) e `src/pages/pt/` (português) |
+| Cabeçalho, menu, rodapé, metadados | `src/layouts/Base.astro` |
+| Desenho do mapa da página inicial | o `<svg>` em `src/pages/index.astro` e em `src/pages/pt/index.astro` |
+| Aparência | `public/styles.css`, `public/base.css`, `public/tokens.css` |
+| Currículos | `public/cv/` |
 
 ## Passos
 
-1. Antes de gerar, rode `git status` e `git diff`. Se um arquivo gerado tiver uma mudança que não está em `tools/build.py`, leve a mudança para o script primeiro.
-2. Edite o script. Todo texto vai nos dois idiomas, na forma `t("English", "Português")`.
-3. Gere as páginas você mesmo, sem pedir para a pessoa rodar:
+1. Antes de editar, rode `git status` e `git diff`.
+2. Edite as páginas. Todo texto vai nos dois idiomas.
+3. Gere o site você mesmo, sem pedir para a pessoa rodar:
 
     ```bash
-    python3 tools/build.py
+    npm run build
     ```
 
-    O gerador lê o e-mail de contato da variável de ambiente `CONTACT_EMAIL`, que a pessoa define uma única vez no próprio shell. Se ele avisar que a variável falta, peça para ela definir. Não escreva o endereço no script, na skill nem em arquivos de configuração, e não defina a variável por ela. Se o comando for bloqueado por permissão, avise e não contorne o bloqueio.
+    O build lê o e-mail de contato da variável de ambiente `CONTACT_EMAIL`, que a pessoa define uma única vez no próprio shell. Se ele avisar que a variável falta, peça para ela definir. Não escreva o endereço nas páginas, na skill nem em arquivos de configuração, e não defina a variável por ela. Se o comando for bloqueado por permissão, avise e não contorne o bloqueio.
 
 4. Leia o `git diff`. Só deve aparecer o que foi pedido.
 5. Se a mudança for visual, confira no desktop e em 375 px de largura, nos temas claro e escuro. `?tema=light` e `?tema=dark` na URL forçam o tema.
 6. Faça commit e push só depois que a pessoa aprovar. Mensagem de commit em inglês.
-7. Depois do push, compare os arquivos publicados com os locais. O GitHub Pages leva um ou dois minutos.
+7. Depois do push, compare os arquivos publicados com os locais. O workflow leva um ou dois minutos.
 
 ## Regras do conteúdo
 

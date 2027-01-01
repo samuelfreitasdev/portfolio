@@ -1,20 +1,37 @@
 # Portfólio
 
-Site estático (HTML e CSS), publicado com GitHub Pages em https://samuelfreitas.com.br.
+Site estático feito com [Astro](https://astro.build), publicado com GitHub Pages em https://samuelfreitas.com.br.
 
-- Inglês (padrão): `index.html`, `geocoder.html`, `parallel-sort.html`, `chest-xray.html` e `coin-counting.html`
-- Português: os mesmos arquivos em `pt/`
-- Currículos em PDF: `cv/`
-- Busca: `sitemap.xml` e `robots.txt` (libera buscadores, pede que robôs de treinamento de IA não coletem)
+| Caminho | Conteúdo |
+|---|---|
+| `src/pages/` | páginas em inglês (idioma padrão) |
+| `src/pages/pt/` | as mesmas páginas em português |
+| `src/layouts/Base.astro` | cabeçalho, menu, rodapé e metadados |
+| `src/components/` | partes repetidas |
+| `public/` | estilos, imagens, currículos, `robots.txt` e `CNAME` |
 
-## Editar
+Toda mudança de texto vai nos dois idiomas.
 
-Os HTML, o `robots.txt`, o `sitemap.xml` e este README são gerados. Não edite esses arquivos à mão: mude `tools/build.py`, nos dois idiomas, e rode:
+## Rodar
+
+O e-mail de contato vem da variável de ambiente `CONTACT_EMAIL`.
+
+Com Docker, em http://localhost:8080 (`PORT` troca a porta):
 
 ```bash
-python3 tools/build.py
+docker compose up --build
 ```
 
-Os estilos (`*.css`) são editados direto.
+Com Node 22.23.4 ou mais novo, com recarga automática:
 
-Um `git push` na branch `main` atualiza o site.
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+## Publicar
+
+Um push na branch `main` gera e publica o site pelo workflow `.github/workflows/site.yml`. No GitHub, o Pages deve usar "GitHub Actions" como origem e o repositório precisa da variável `CONTACT_EMAIL`.

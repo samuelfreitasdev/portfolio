@@ -1,29 +1,16 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parallel merge sort case study in Kotlin: Samuel Freitas</title>
-<meta name="description" content="A parallel sort that got slower with more threads, measured and fixed.">
-<link rel="canonical" href="https://samuelfreitas.com.br/parallel-sort.html">
-<link rel="alternate" hreflang="en" href="https://samuelfreitas.com.br/parallel-sort.html">
-<link rel="alternate" hreflang="pt-BR" href="https://samuelfreitas.com.br/pt/parallel-sort.html">
-<link rel="alternate" hreflang="x-default" href="https://samuelfreitas.com.br/parallel-sort.html">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Parallel merge sort case study in Kotlin: Samuel Freitas">
-<meta property="og:description" content="A parallel sort that got slower with more threads, measured and fixed.">
-<meta property="og:url" content="https://samuelfreitas.com.br/parallel-sort.html">
-<meta property="og:image" content="https://samuelfreitas.com.br/img/parallel-sort.png">
-<script>let q=new URLSearchParams(location.search).get("tema");try{q=q||localStorage.getItem("tema")}catch(e){}document.documentElement.dataset.theme=q||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Geist+Mono:wght@400&display=swap">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<a class="skip" href="#top">Skip to content</a>
-<header class="container"><div class="nav"><a class="wordmark" href="index.html">Samuel Freitas</a><nav class="links" aria-label="Main"><a href="index.html">Home</a><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="index.html#about">About</a><a href="https://github.com/samuelfreitasdev">GitHub</a><span class="tools"><a href="pt/parallel-sort.html" lang="pt-BR" hreflang="pt-BR" aria-label="PT: Ver em português">PT</a><button type="button" class="theme">Light theme</button></span></nav></div></header>
-<main id="top">
+---
+import Base from '../layouts/Base.astro';
+import Shots from '../components/Shots.astro';
+---
+<Base
+  lang="en"
+  name="parallel-sort.html"
+  title="Parallel merge sort case study in Kotlin: Samuel Freitas"
+  description="A parallel sort that got slower with more threads, measured and fixed."
+  image="parallel-sort.png"
+>
 <div class="container intro"><h1>Parallel sort: when more threads made it slower</h1><p class="lead">A case study on a 2019 operating systems assignment, measured again and fixed.</p><p class="actions"><a class="btn btn--primary" href="https://samuelfreitasdev.github.io/so-parallel-sort/">Try the demo</a></p></div>
-<section class="section"><div class="container story"><h2>The problem</h2><div><p>Read numbers from ten files with ten threads into one linked list, sort it in parallel and measure the time with 1 to 20 threads.</p><p>Measuring the original code showed that the parallel part did not work: with 20 threads and 110,011 numbers it took 186.7 ms, against 16.7 ms with one.</p><img loading="lazy" class="shot shot--dark" src="img/parallel-sort.png" alt="Demo screen: ten reader threads, four sorting threads and a time chart" width="1280" height="800"><img loading="lazy" class="shot shot--light" src="img/parallel-sort-light.png" alt="Demo screen: ten reader threads, four sorting threads and a time chart" width="1280" height="800"></div></div></section>
+<section class="section"><div class="container story"><h2>The problem</h2><div><p>Read numbers from ten files with ten threads into one linked list, sort it in parallel and measure the time with 1 to 20 threads.</p><p>Measuring the original code showed that the parallel part did not work: with 20 threads and 110,011 numbers it took 186.7 ms, against 16.7 ms with one.</p><Shots dark="parallel-sort.png" light="parallel-sort-light.png" alt="Demo screen: ten reader threads, four sorting threads and a time chart" size={[1280, 800]} lightSize={[1280, 800]} /></div></div></section>
 <section class="section"><div class="container story"><h2>Three causes, three fixes</h2><div><dl class="skills"><div><dt>Too many tasks</dt><dd>The number of threads was really the depth of the split, so with 20 the list was split down to single numbers, more than a hundred thousand tasks. Now a pool has exactly that many threads and small pieces are sorted in sequence.</dd></div><div><dt>Stack overflow</dt><dd>The merge called itself once per number. It is now a loop.</dd></div><div><dt>Serial last step</dt><dd>The final merge ran on one thread. A list has no random access, so each sorted piece keeps a sample of one node in 512, used to cut both lists at the same values and merge the ranges in parallel.</dd></div></dl></div></div></section>
 <section class="section"><div class="container story"><h2>What the measurement shows</h2><div><div class="table-wrap" tabindex="0" role="region" aria-label="Sorting time in milliseconds, 8-core machine, median of 11 runs"><table><caption>Sorting time in milliseconds, 8-core machine, median of 11 runs</caption><thead><tr><th scope="col">Threads</th><th scope="col">10,000</th><th scope="col">110,011</th><th scope="col">1,000,000</th></tr></thead><tbody><tr><th scope="row">1</th><td>0.76</td><td>13.2</td><td>204</td></tr><tr><th scope="row">2</th><td>0.69</td><td>7.7</td><td>105</td></tr><tr><th scope="row">4</th><td>0.60</td><td>5.0</td><td>58</td></tr><tr><th scope="row">8</th><td>0.70</td><td>4.1</td><td>41</td></tr><tr><th scope="row">20</th><td>0.78</td><td>4.7</td><td>42</td></tr></tbody></table></div><p>With 10,000 numbers, threads bring nothing: the list is too small to pay for starting them. With a million, 8 threads are about 5 times faster than one, and going beyond the number of cores does not help.</p><p>Copying the numbers to an array, sorting it with the Java library and building the list again took 17 ms for a million numbers with 8 threads, against 41 ms for the list. The assignment requires a linked list, so it stays, but this is what it costs: following pointers is expensive for the processor cache.</p></div></div></section>
 <section class="section"><div class="container story"><h2>Removing the lock made it slower</h2><div><p>To fill the list, ten threads insert at its head. Removing the lock and using compare-and-set was the slowest option: every thread competes for the same reference, and in a separate measurement with 10 threads it failed about 3.9 times per number before succeeding. Sharing less is what helped.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Time for 10 threads to insert 1,000,000 numbers into one list, median of 11 runs"><table><caption>Time for 10 threads to insert 1,000,000 numbers into one list, median of 11 runs</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Time</th></tr></thead><tbody><tr><th scope="row">One list per thread</th><td>0.89 ms</td></tr><tr><th scope="row">One lock per number</th><td>20 ms</td></tr><tr><th scope="row">Producer and consumer</th><td>74 ms</td></tr><tr><th scope="row">Compare-and-set, no lock</th><td>336 ms</td></tr></tbody></table></div></div></div></section>
@@ -31,10 +18,4 @@
 <section class="section"><div class="container story"><h2>How it is built</h2><div><p>Kotlin on the JDK fork/join framework, with no web framework: the demo uses the HTTP server of the JDK and a single HTML page, published as a static site that replays recorded runs. Unit, integration and concept tests run on every pull request, and Docker and a Makefile run it locally.</p><p class="stack">Kotlin, ForkJoinPool, JUnit, Docker, GitHub Actions</p></div></div></section>
 <section class="section"><div class="container story"><h2>Limits</h2><div><p>The timings come from one machine and random numbers, so they compare versions and are not a general benchmark. The demo pauses the threads on purpose so they can be followed, and forces the bad order when the lock is off.</p></div></div></section>
 <section class="section"><div class="container story"><h2>Read more</h2><div><ul class="contact"><li><small>Demo</small><a class="text-link" href="https://samuelfreitasdev.github.io/so-parallel-sort/">so-parallel-sort</a></li><li><small>Concepts and references</small><a class="text-link" href="https://github.com/samuelfreitasdev/so-parallel-sort/blob/master/docs/os-concepts.md">Operating system concepts</a></li><li><small>Article</small><a class="text-link" href="https://medium.com/@fresamuel/when-more-threads-made-my-sort-slower-424e83d14547">When more threads made my sort slower</a></li><li><small>GitHub</small><a class="text-link" href="https://github.com/samuelfreitasdev/so-parallel-sort">so-parallel-sort</a></li></ul></div></div></section>
-</main>
-<footer class="footer"><div class="container"><span>Samuel Freitas</span><a class="text-link" href="https://github.com/samuelfreitasdev">GitHub</a></div></footer>
-<button type="button" class="btn to-top" aria-label="Back to top" hidden><span aria-hidden="true">↑</span>&nbsp;Top</button>
-<script>{const b=document.querySelector(".to-top"),u=()=>b.hidden=scrollY<400;u();addEventListener("scroll",u,{passive:true});b.addEventListener("click",()=>{document.querySelector(".wordmark").focus({preventScroll:true});scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})})}</script>
-<script>{const r=document.documentElement,b=document.querySelector(".theme"),m=matchMedia("(prefers-color-scheme: light)"),sys=()=>m.matches?"light":"dark",p=()=>b.textContent=r.dataset.theme==="light"?"Dark theme":"Light theme";p();b.addEventListener("click",()=>{r.dataset.theme=r.dataset.theme==="light"?"dark":"light";try{r.dataset.theme===sys()?localStorage.removeItem("tema"):localStorage.setItem("tema",r.dataset.theme)}catch(e){};p()});m.addEventListener("change",()=>{let c;try{c=localStorage.getItem("tema")}catch(e){}if(!c){r.dataset.theme=sys();p()}})}</script>
-</body>
-</html>
+</Base>
