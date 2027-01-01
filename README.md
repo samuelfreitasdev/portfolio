@@ -34,4 +34,4 @@ npm run dev
 
 ## Publicar
 
-Um push na branch `main` gera e publica o site pelo workflow `.github/workflows/site.yml`. No GitHub, o Pages deve usar "GitHub Actions" como origem e o repositório precisa da variável `CONTACT_EMAIL`.
+Um push na branch `main` gera e publica o site pelo workflow `.github/workflows/site.yml`. No GitHub, o Pages deve usar "GitHub Actions" como origem e o ambiente `github-pages` precisa da variável `CONTACT_EMAIL`.
